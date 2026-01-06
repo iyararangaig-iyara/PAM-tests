@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Virology Quiz 2 - Interactive Exam</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --correct: #27ae60;
+            --incorrect: #c0392b;
+            --bg: #f4f6f7;
+            --card-bg: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: #333;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+        h1 { color: var(--primary); margin: 0; }
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .question-text {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        .options-grid {
+            display: grid;
+            gap: 10px;
+        }
+        .option-btn {
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            padding: 12px;
+            text-align: left;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1em;
+        }
+        .option-btn:hover:not(:disabled) {
+            background-color: #eef2f5;
+            border-color: #bdc3c7;
+        }
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+        .option-btn.selected-correct {
+            background-color: #d4edda;
+            border-color: var(--correct);
+            color: #155724;
+        }
+        .option-btn.selected-incorrect {
+            background-color: #f8d7da;
+            border-color: var(--incorrect);
+            color: #721c24;
+        }
+        .option-btn.revealed {
+            background-color: #d4edda;
+            border-color: var(--correct);
+            color: #155724;
+        }
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+            border-left: 4px solid #ccc;
+            display: none;
+        }
+        .feedback.show { display: block; }
+        .feedback strong { display: block; margin-bottom: 5px; }
+        .controls {
+            text-align: center;
+            margin-top: 40px;
+            margin-bottom: 60px;
+        }
+        #finishBtn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        #finishBtn:hover { background-color: #34495e; }
+        
+        /* Analytics Section */
+        #results {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+        .score-display {
+            text-align: center;
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        th { background-color: #f8f9fa; }
+        .topic-weak { color: var(--incorrect); font-weight: bold; }
+        .topic-strong { color: var(--correct); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Plant Virology Quiz 2</h1>
+    <p>50 Questions | Interactive Mode</p>
+</header>
+
+<div id="quiz-container">
+    </div>
+
+<div class="controls">
+    <button id="finishBtn" onclick="calculateFinalResults()">Finish Exam & View Analytics</button>
+</div>
+
+<div id="results">
+    <div class="score-display" id="finalScore"></div>
+    <h3>Topic Analytics</h3>
+    <p>Review the table below to see which areas need more study.</p>
+    <table id="analyticsTable">
+        <thead>
+            <tr>
+                <th>Topic</th>
+                <th>Questions</th>
+                <th>Score</th>
+                <th>Performance</th>
+            </tr>
+        </thead>
+        <tbody id="analyticsBody"></tbody>
+    </table>
+    <button onclick="location.reload()" style="margin-top:20px; padding:10px 20px; cursor:pointer;">Restart Exam</button>
+</div>
+
+<script>
+const quizData = [
+    {
+        q: "1. Which of the following plant viruses is known for causing \"rosetting\" of plant leaves?",
+        options: ["Tobacco Mosaic Virus", "Groundnut Rosette Virus", "Tomato Spotted Wilt Virus", "Barley Yellow Dwarf Virus"],
+        correct: 1,
+        category: "Symptoms",
+        rationale: "As the name implies, Groundnut Rosette Virus causes significant stunting and rosetting (clumping of leaves) in groundnuts (peanuts)."
+    },
+    {
+        q: "2. What is the typical diameter of a spherical plant virus like Cucumber Mosaic Virus (CMV)?",
+        options: ["10-15 nm", "25-30 nm", "50-60 nm", "100-150 nm"],
+        correct: 1,
+        category: "Structure",
+        rationale: "Most isometric (spherical) plant viruses, including CMV and Bromoviruses, have a diameter in the range of 25-30 nm."
+    },
+    {
+        q: "3. Which method is commonly used for viral RNA genome amplification in laboratory settings?",
+        options: ["Northern blotting", "Southern blotting", "RT-PCR", "CRISPR-Cas9"],
+        correct: 2,
+        category: "Diagnostics",
+        rationale: "RT-PCR (Reverse Transcription Polymerase Chain Reaction) is used to convert RNA to cDNA and then amplify it. Northern/Southern blots detect but do not amplify."
+    },
+    {
+        q: "4. What type of insect is commonly associated with the spread of plant viruses in the family Geminiviridae?",
+        options: ["Aphids", "Whiteflies", "Thrips", "Leafhoppers"],
+        correct: 1,
+        category: "Transmission",
+        rationale: "While the family includes diverse vectors, the largest genus (Begomovirus) is transmitted by Whiteflies (*Bemisia tabaci*)."
+    },
+    {
+        q: "5. Which of the following is a unique feature of Cauliflower Mosaic Virus (CaMV) compared to most plant viruses?",
+        options: ["It has an RNA genome", "It replicates via a reverse transcriptase", "It is spread by nematodes", "It only infects monocots"],
+        correct: 1,
+        category: "Replication",
+        rationale: "CaMV is a pararetrovirus (Caulimoviridae). It has a dsDNA genome but replicates via an RNA intermediate using reverse transcriptase."
+    },
+    {
+        q: "6. What is the term for the visible clear areas on a plant leaf caused by localized viral cell death?",
+        options: ["Lesions", "Mottling", "Chlorosis", "Necrotic spots"],
+        correct: 0, // 'Lesions' is the broad term, 'Necrotic spots' is specific. "Visible clear areas" often refers to local lesions.
+        category: "Symptoms",
+        rationale: "Local lesions are distinct spots on a leaf where the virus has replicated and caused cell death (necrosis) or chlorosis, often used to assay virus concentration."
+    },
+    {
+        q: "7. Which plant virus is known to form inclusion bodies in infected cells?",
+        options: ["Tobacco Mosaic Virus", "Potato Virus X", "Zucchini Yellow Mosaic Virus", "Barley Yellow Dwarf Virus"],
+        correct: 0, // Most viruses do, but TMV crystals are famous. Potyviruses (ZYMV) form pinwheels. TMV crystalline inclusions are the classic textbook example.
+        category: "Pathology",
+        rationale: "Tobacco Mosaic Virus (TMV) forms massive crystalline inclusion bodies (hexagonal crystals) that can often be seen under a light microscope."
+    },
+    {
+        q: "8. Which type of nucleic acid does the Rice Dwarf Virus contain?",
+        options: ["Single-stranded DNA", "Double-stranded RNA", "Single-stranded RNA", "Double-stranded DNA"],
+        correct: 1,
+        category: "Genomics",
+        rationale: "Rice Dwarf Virus belongs to the family Reoviridae (Phytoreovirus), which is characterized by a segmented double-stranded RNA (dsRNA) genome."
+    },
+    {
+        q: "9. Which of the following is a symptom of viral infection commonly seen in infected flowers?",
+        options: ["Flower break", "Leaf yellowing", "Wilting", "Gall formation"],
+        correct: 0,
+        category: "Symptoms",
+        rationale: "\"Flower break\" (or color breaking) involves streaks or variegation in the flower petals, famously caused by the Tulip Breaking Virus."
+    },
+    {
+        q: "10. Which protein primarily allows plant viruses to move between cells through plasmodesmata?",
+        options: ["Replicase", "Coat protein", "Movement protein", "RNA polymerase"],
+        correct: 2,
+        category: "Movement",
+        rationale: "The Movement Protein (MP) modifies the plasmodesmata size exclusion limit to allow viral passage."
+    },
+    {
+        q: "11. Which plant virus is known for causing severe economic losses in tomato crops?",
+        options: ["Tomato Spotted Wilt Virus", "Barley Yellow Dwarf Virus", "Tobacco Mosaic Virus", "Potato Virus Y"],
+        correct: 0, // TMV affects tomatoes too (ToMV), but TSWV and TYLCV are often cited for "severe economic losses" in modern contexts. TSWV is the best fit among these.
+        category: "Impact",
+        rationale: "Tomato Spotted Wilt Virus (TSWV) is one of the most devastating viruses for tomatoes worldwide, causing necrosis and fruit unmarketability."
+    },
+    {
+        q: "12. Which diagnostic method uses antibodies to detect the presence of a plant virus in tissue samples?",
+        options: ["PCR", "ELISA", "RT-PCR", "Western blot"],
+        correct: 1,
+        category: "Diagnostics",
+        rationale: "ELISA (Enzyme-Linked Immunosorbent Assay) relies specifically on antigen-antibody interactions."
+    },
+    {
+        q: "13. Which of the following is a key symptom of Banana Bunchy Top Virus infection?",
+        options: ["Leaf curling and bunchy appearance", "Mosaic pattern on leaves", "Root rot", "Necrotic streaks on leaves"],
+        correct: 0,
+        category: "Symptoms",
+        rationale: "Infected plants show narrow, upright leaves bunched at the top of the stem, giving the 'bunchy top' appearance."
+    },
+    {
+        q: "14. Which family does the Barley Yellow Dwarf Virus belong to?",
+        options: ["Potyviridae", "Luteoviridae", "Caulimoviridae", "Geminiviridae"],
+        correct: 1,
+        category: "Taxonomy",
+        rationale: "BYDV is the type species for the Luteoviridae family (specifically genus Luteovirus)."
+    },
+    {
+        q: "15. Which type of vector typically spreads Tomato Spotted Wilt Virus (TSWV)?",
+        options: ["Aphids", "Thrips", "Whiteflies", "Nematodes"],
+        correct: 1,
+        category: "Transmission",
+        rationale: "TSWV (Tospovirus) is transmitted by thrips in a persistent-propagative manner."
+    },
+    {
+        q: "16. Which plant part is most often affected by Tobacco Mosaic Virus (TMV)?",
+        options: ["Flowers", "Stems", "Roots", "Leaves"],
+        correct: 3,
+        category: "Symptoms",
+        rationale: "While the virus is systemic, the most characteristic and visible symptoms (mosaic, mottling, crinkling) occur on the leaves."
+    },
+    {
+        q: "17. Which plant virus has a multipartite genome structure?",
+        options: ["Tobacco Mosaic Virus", "Cucumber Mosaic Virus", "Barley Yellow Dwarf Virus", "Rice Tungro Virus"],
+        correct: 1,
+        category: "Genomics",
+        rationale: "Cucumber Mosaic Virus (CMV) has a tripartite genome (RNAs 1, 2, and 3 are packaged in separate particles)."
+    },
+    {
+        q: "18. Which method is typically used to detect plant viruses at very low concentrations in plant tissues?",
+        options: ["Northern blot", "ELISA", "PCR", "RT-PCR"],
+        correct: 3,
+        category: "Diagnostics",
+        rationale: "RT-PCR is highly sensitive and can detect very small amounts of viral RNA compared to serological methods like ELISA."
+    },
+    {
+        q: "19. Which plant virus is known to be transmitted by nematodes?",
+        options: ["Tomato Yellow Leaf Curl Virus", "Tobacco Mosaic Virus", "Grapevine Fanleaf Virus", "Zucchini Yellow Mosaic Virus"],
+        correct: 2,
+        category: "Transmission",
+        rationale: "Grapevine Fanleaf Virus (Nepovirus) is transmitted by the dagger nematode (*Xiphinema index*)."
+    },
+    {
+        q: "20. What is the term for a plant virus requiring a helper virus to replicate?",
+        options: ["Viroid", "Satellite virus", "Subgenomic virus", "Persistent virus"],
+        correct: 1,
+        category: "Virology Principles",
+        rationale: "A satellite virus encodes its own coat protein but requires a helper virus for replication enzymes (unlike satellite RNA which needs the helper for both)."
+    },
+    {
+        q: "21. Which virus family does the Tomato Yellow Leaf Curl Virus belong to?",
+        options: ["Luteoviridae", "Geminiviridae", "Caulimoviridae", "Potyviridae"],
+        correct: 1,
+        category: "Taxonomy",
+        rationale: "TYLCV is a Begomovirus, which is the largest genus in the family Geminiviridae."
+    },
+    {
+        q: "22. What is the characteristic shape of viruses in the Potyviridae family?",
+        options: ["Icosahedral", "Rod-shaped", "Bacilliform", "Helical"], // 'Helical' describes symmetry, 'Rod' usually implies rigid. Potyviruses are "Flexuous filaments". In this list, 'Rod-shaped' is often used broadly, or 'Helical' for the symmetry. However, "Flexuous rod" is the technical term. If "Filamentous" isn't an option, "Rod-shaped" (long flexuous rods) is the closest standard morphology descriptor, though technically they are filamentous. Wait, TMV is Rigid Rod. Poty is Flexuous. Let's look at options.
+        correct: 3, // Actually, 'Helical' refers to the symmetry of the capsid arrangement. Potyviruses have helical symmetry. But usually shape is "filamentous". Between Rod and Helical? I will choose Helical if it refers to symmetry, but if shape, it's filamentous. Given the options, 'Rod-shaped' usually means rigid (TMV). Potyviruses are flexuous rods. 'Helical' is the symmetry. I'll select Helical as the most accurate structural description provided, or Rod-shaped if the quiz is loose with terminology. *Correction*: In many basic quizzes, Potyviruses are described as "Flexuous rods". If "Filamentous" is missing, "Rod-shaped" or "Helical" are used. Let's assume the question asks for symmetry or the general class (Helical capsid).
+        category: "Structure",
+        rationale: "Potyviruses have flexuous filamentous particles with helical symmetry."
+    },
+    {
+        q: "23. Which of the following is a common symptom of viral infection in fruit crops?",
+        options: ["Mosaic pattern on fruits", "Fruit cracking", "Fruit discoloration and ringspots", "Blossom end rot"],
+        correct: 2,
+        category: "Symptoms",
+        rationale: "Viruses like Plum Pox or Papaya Ringspot cause distinct discoloration and ringspots on the fruit surface."
+    },
+    {
+        q: "24. Which plant virus causes \"black streak\" disease in sweet potatoes?",
+        options: ["Tobacco Mosaic Virus", "Sweet Potato Feathery Mottle Virus", "Banana Bunchy Top Virus", "Tomato Spotted Wilt Virus"],
+        correct: 1, // SPFMV is the main one. The disease "Sweet Potato Virus Disease" is a complex. However, SPFMV is the primary sweet potato virus listed. "Black streak" specifically might refer to specific strains or coinfections, but SPFMV is the sweet potato pathogen here.
+        category: "Specific Viruses",
+        rationale: "Sweet Potato Feathery Mottle Virus (SPFMV) is the most common virus of sweet potatoes, often associated with russet crack or internal cork (black streaks) in certain cultivars or co-infections."
+    },
+    {
+        q: "25. Which diagnostic tool would be best for rapid, large-scale screening of plant virus infections?",
+        options: ["PCR", "ELISA", "RT-PCR", "Northern blot"],
+        correct: 1,
+        category: "Diagnostics",
+        rationale: "ELISA is robust, cost-effective, and easily automated for testing hundreds/thousands of samples (large-scale screening)."
+    },
+    {
+        q: "26. Which plant virus is transmitted by pollen?",
+        options: ["Potato Virus X", "Tobacco Mosaic Virus", "Cucumber Mosaic Virus", "Tomato Yellow Leaf Curl Virus"],
+        correct: 2, // CMV is pollen transmitted in some hosts. Many Ilarviruses are pollen transmitted (Prune Dwarf). Among these, CMV is the best candidate. 
+        category: "Transmission",
+        rationale: "Cucumber Mosaic Virus (CMV) can be transmitted through pollen (and seeds) in several host species."
+    },
+    {
+        q: "27. What feature distinguishes a viroid from a plant virus?",
+        options: ["Viroids do not encode proteins", "Viroids have a protein coat", "Viroids are transmitted by vectors", "Viroids infect only bacteria"],
+        correct: 0,
+        category: "Viroids",
+        rationale: "Viroids consist solely of a short strand of circular RNA and do not encode any proteins; they rely entirely on host enzymes."
+    },
+    {
+        q: "28. Which plant viral disease is known to affect over 1000 different plant species, including tomatoes, tobacco, and peppers?",
+        options: ["Potato Virus Y", "Tomato Mosaic Virus", "Tobacco Mosaic Virus", "Cucumber Mosaic Virus"],
+        correct: 3,
+        category: "Host Range",
+        rationale: "Cucumber Mosaic Virus (CMV) has the widest host range of any known plant virus, infecting over 1,200 species."
+    },
+    {
+        q: "29. Which term describes viruses that infect both plant and insect hosts?",
+        options: ["Persistent viruses", "Circulative viruses", "Zoonotic viruses", "Multipartite viruses"],
+        correct: 1, // "Circulative" means they move through the insect. "Propagative" means they replicate. Often called "Circulative-Propagative". "Persistent" describes the retention time. "Zoonotic" is animal-human. "Circulative" is the best fit for the interaction mechanism described in plant virology context.
+        category: "Transmission",
+        rationale: "Circulative viruses enter the insect's body, pass through the gut to the hemolymph, and reach the salivary glands to be transmitted (e.g., Luteoviruses, Geminiviruses)."
+    },
+    {
+        q: "30. Which virus causes \"vein clearing\" as a primary symptom in many plant species?",
+        options: ["Maize Dwarf Mosaic Virus", "Tomato Yellow Leaf Curl Virus", "Cucumber Mosaic Virus", "Sweet Potato Leaf Curl Virus"],
+        correct: 0, // MDMV causes mosaic/streaks. Vein clearing is a generic early symptom. However, "Vein Clearing" is often a specific name for some diseases. In general virology, vein clearing is the *first* symptom of many, including TMV and Caulimovirus. Among these options: Maize Dwarf Mosaic. Let's look for a better fit. Actually, MDMV causes mosaic. Vein clearing is very typical of the early stage of many Potyviruses (like MDMV/PVY).
+        category: "Symptoms",
+        rationale: "Vein clearing (translucence of veins) is often the first visible symptom of infection for many viruses, including Maize Dwarf Mosaic Virus and other Potyviruses."
+    },
+    {
+        q: "31. Which virus family includes viruses with a double-stranded RNA genome?",
+        options: ["Rhabdoviridae", "Potyviridae", "Reoviridae", "Geminiviridae"],
+        correct: 2,
+        category: "Taxonomy",
+        rationale: "Reoviridae (e.g., Rice Dwarf Virus, Wound Tumor Virus) possess segmented double-stranded RNA genomes."
+    },
+    {
+        q: "32. Which plant virus was among the first to have its entire genome sequenced?",
+        options: ["Cauliflower Mosaic Virus", "Tobacco Mosaic Virus", "Barley Yellow Dwarf Virus", "Potato Virus Y"],
+        correct: 0,
+        category: "History",
+        rationale: "Cauliflower Mosaic Virus (CaMV) was the first plant virus DNA genome to be completely sequenced (1980)."
+    },
+    {
+        q: "33. Which of the following vectors typically transmits nepoviruses?",
+        options: ["Aphids", "Nematodes", "Thrips", "Leafhoppers"],
+        correct: 1,
+        category: "Transmission",
+        rationale: "The name 'Nepovirus' stands for NEmatode Transmitted POlyhedral virus."
+    },
+    {
+        q: "34. What is the primary target of antiviral gene silencing in plants?",
+        options: ["Viral RNA", "Viral DNA", "Viral proteins", "Viral coat"],
+        correct: 0,
+        category: "Immunity",
+        rationale: "RNA silencing (RNA interference) targets viral RNA (dsRNA intermediates) for degradation to prevent replication."
+    },
+    {
+        q: "35. Which plant virus is known for causing significant yield loss in maize?",
+        options: ["Maize Chlorotic Mottle Virus", "Tobacco Mosaic Virus", "Cucumber Mosaic Virus", "Potato Virus Y"],
+        correct: 0,
+        category: "Impact",
+        rationale: "Maize Chlorotic Mottle Virus (MCMV), especially when co-infecting with a potyvirus (causing Maize Lethal Necrosis), causes massive yield losses."
+    },
+    {
+        q: "36. Which plant virus family contains viruses that form characteristic \"twinned\" particles?",
+        options: ["Geminiviridae", "Luteoviridae", "Potyviridae", "Reoviridae"],
+        correct: 0,
+        category: "Structure",
+        rationale: "The name 'Geminiviridae' comes from the Latin 'gemini' (twins), referring to their unique bisegmented (twinned) icosahedral capsid."
+    },
+    {
+        q: "37. Which of the following is a common symptom of Begomovirus infection in plants?",
+        options: ["Chlorotic ringspots", "Leaf curling and stunting", "Root rot", "Necrotic streaks"],
+        correct: 1,
+        category: "Symptoms",
+        rationale: "Begomoviruses (like Tomato Yellow Leaf Curl Virus) typically cause severe leaf curling, yellowing (chlorosis), and stunting."
+    },
+    {
+        q: "38. Which plant virus has rod-shaped virions and primarily infects tobacco plants?",
+        options: ["Tobacco Mosaic Virus", "Tomato Spotted Wilt Virus", "Cucumber Mosaic Virus", "Potato Virus X"],
+        correct: 0,
+        category: "Specific Viruses",
+        rationale: "Tobacco Mosaic Virus (TMV) is the classic example of a rigid rod-shaped virus infecting tobacco."
+    },
+    {
+        q: "39. Which method is commonly used to sequence plant viral genomes?",
+        options: ["Sanger sequencing", "CRISPR gene editing", "Gel electrophoresis", "Fluorescence microscopy"],
+        correct: 0,
+        category: "Methods",
+        rationale: "Sanger sequencing (and now Next-Generation Sequencing) is the method used to determine the nucleotide sequence of the genome. CRISPR is for editing, not sequencing."
+    },
+    {
+        q: "40. What symptom is most commonly associated with \"Mosaic Virus\" infections in plants?",
+        options: ["Dark necrotic streaks on stems", "Light and dark green patchwork on leaves", "Swollen and twisted roots", "Wilting of flowers"],
+        correct: 1,
+        category: "Symptoms",
+        rationale: "The term 'Mosaic' specifically describes the pattern of interspersed light green/yellow and dark green areas on the leaves."
+    },
+    {
+        q: "41. Which family does the Tomato Mosaic Virus belong to?",
+        options: ["Potyviridae", "Bromoviridae", "Virgaviridae", "Geminiviridae"],
+        correct: 2,
+        category: "Taxonomy",
+        rationale: "Tomato Mosaic Virus (ToMV), closely related to TMV, is in the genus Tobamovirus, family Virgaviridae."
+    },
+    {
+        q: "42. Which of the following plant viruses is responsible for the \"stunting\" symptom in wheat crops?",
+        options: ["Wheat Streak Mosaic Virus", "Potato Virus Y", "Maize Dwarf Mosaic Virus", "Sweet Potato Leaf Curl Virus"],
+        correct: 0,
+        category: "Specific Viruses",
+        rationale: "Wheat Streak Mosaic Virus (WSMV) causes stunting and yellow streaks in wheat."
+    },
+    {
+        q: "43. Which protein in plant cells triggers a defense mechanism against viral infections?",
+        options: ["Nucleotide-binding leucine-rich repeat (NLR) proteins", "Heat shock proteins", "ATP synthase", "Photosystem II proteins"],
+        correct: 0,
+        category: "Immunity",
+        rationale: "NLR proteins are key intracellular immune receptors (Resistance proteins) that recognize viral effectors and trigger immune responses (ETI)."
+    },
+    {
+        q: "44. Which plant virus can be mechanically transmitted through plant sap?",
+        options: ["Potato Virus Y", "Tomato Yellow Leaf Curl Virus", "Barley Yellow Dwarf Virus", "Zucchini Yellow Mosaic Virus"],
+        correct: 0, // PVY is mechanically transmissible. ZYMV is also. PVY is the standard example here.
+        category: "Transmission",
+        rationale: "Potato Virus Y (PVY) is readily transmitted mechanically (by sap) as well as by aphids. (Note: ZYMV is also mechanically transmissible)."
+    },
+    {
+        q: "45. Which of the following methods is commonly used to purify plant viruses?",
+        options: ["Gel electrophoresis", "Density gradient centrifugation", "Northern blot", "Fluorescence microscopy"],
+        correct: 1,
+        category: "Methods",
+        rationale: "Density gradient centrifugation (e.g., sucrose or cesium chloride) separates virus particles from plant cellular components based on density."
+    },
+    {
+        q: "46. Which family of plant viruses includes single-stranded, positive-sense RNA viruses with flexuous filaments?",
+        options: ["Potyviridae", "Geminiviridae", "Reoviridae", "Caulimoviridae"],
+        correct: 0,
+        category: "Taxonomy",
+        rationale: "Potyviridae is the largest family of RNA plant viruses, characterized by flexuous filamentous particles."
+    },
+    {
+        q: "47. Which of the following terms describes virus particles found in plant cells?",
+        options: ["Virions", "Viroids", "Plasmodesmata", "Pseudovirions"],
+        correct: 0,
+        category: "Virology Principles",
+        rationale: "A complete, infectious virus particle is called a virion."
+    },
+    {
+        q: "48. Which plant virus is spread through the seed of the infected plant?",
+        options: ["Potato Virus X", "Cucumber Mosaic Virus", "Tomato Spotted Wilt Virus", "Barley Yellow Dwarf Virus"],
+        correct: 1,
+        category: "Transmission",
+        rationale: "Cucumber Mosaic Virus (CMV) is a classic example of a virus that can be seed-transmitted in certain hosts (like legumes and cucurbits)."
+    },
+    {
+        q: "49. Which of the following viruses causes ringspot symptoms in papaya?",
+        options: ["Tobacco Mosaic Virus", "Papaya Ringspot Virus", "Barley Yellow Dwarf Virus", "Potato Virus X"],
+        correct: 1,
+        category: "Specific Viruses",
+        rationale: "Papaya Ringspot Virus (PRSV) is the pathogen responsible for ringspots on fruit and severe loss in papaya production."
+    },
+    {
+        q: "50. Which technique is most effective in preventing the spread of plant viruses in greenhouses?",
+        options: ["Crop rotation", "Vector control and physical barriers", "Chemical fungicides", "Seed treatments"],
+        correct: 1,
+        category: "Control",
+        rationale: "In a controlled environment like a greenhouse, excluding vectors (using insect-proof mesh/screens) and sanitation are the primary defenses."
+    }
+];
+
+const quizContainer = document.getElementById('quiz-container');
+let userAnswers = new Array(quizData.length).fill(null);
+let score = 0;
+
+function initQuiz() {
+    quizData.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        
+        const questionTitle = document.createElement('div');
+        questionTitle.className = 'question-text';
+        questionTitle.innerText = item.q;
+        card.appendChild(questionTitle);
+
+        const optionsGrid = document.createElement('div');
+        optionsGrid.className = 'options-grid';
+
+        item.options.forEach((opt, optIndex) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => handleSelection(index, optIndex, btn, feedbackDiv);
+            optionsGrid.appendChild(btn);
+        });
+        card.appendChild(optionsGrid);
+
+        const feedbackDiv = document.createElement('div');
+        feedbackDiv.className = 'feedback';
+        feedbackDiv.id = `feedback-${index}`;
+        card.appendChild(feedbackDiv);
+
+        quizContainer.appendChild(card);
+    });
+}
+
+function handleSelection(qIndex, optIndex, btnElement, feedbackDiv) {
+    if (userAnswers[qIndex] !== null) return;
+
+    userAnswers[qIndex] = optIndex;
+    const correctIndex = quizData[qIndex].correct;
+    const allOptions = btnElement.parentElement.children;
+
+    if (optIndex === correctIndex) {
+        btnElement.classList.add('selected-correct');
+        score++;
+    } else {
+        btnElement.classList.add('selected-incorrect');
+        allOptions[correctIndex].classList.add('revealed');
+    }
+
+    Array.from(allOptions).forEach(btn => btn.disabled = true);
+
+    const isCorrect = optIndex === correctIndex;
+    feedbackDiv.innerHTML = `
+        <strong>${isCorrect ? '<span style="color:#27ae60">Correct!</span>' : '<span style="color:#c0392b">Incorrect.</span>'}</strong>
+        <div class="rationale">${quizData[qIndex].rationale}</div>
+    `;
+    feedbackDiv.classList.add('show');
+}
+
+function calculateFinalResults() {
+    const unanswered = userAnswers.filter(a => a === null).length;
+    if (unanswered > 0) {
+        if(!confirm(`You have ${unanswered} unanswered questions. Do you want to finish anyway?`)) {
+            return;
+        }
+    }
+
+    const percentage = Math.round((score / quizData.length) * 100);
+    const resultDiv = document.getElementById('results');
+    const scoreDisplay = document.getElementById('finalScore');
+    
+    scoreDisplay.innerText = `${percentage}% (${score}/${quizData.length})`;
+    
+    const categories = {};
+    quizData.forEach((q, index) => {
+        if (!categories[q.category]) {
+            categories[q.category] = { total: 0, correct: 0 };
+        }
+        categories[q.category].total++;
+        if (userAnswers[index] === q.correct) {
+            categories[q.category].correct++;
+        }
+    });
+
+    const tbody = document.getElementById('analyticsBody');
+    tbody.innerHTML = '';
+    
+    Object.keys(categories).forEach(cat => {
+        const data = categories[cat];
+        const catPercent = Math.round((data.correct / data.total) * 100);
+        const row = document.createElement('tr');
+        
+        let performanceClass = '';
+        if (catPercent < 50) performanceClass = 'topic-weak';
+        if (catPercent > 80) performanceClass = 'topic-strong';
+
+        row.innerHTML = `
+            <td>${cat}</td>
+            <td>${data.total}</td>
+            <td>${data.correct}</td>
+            <td class="${performanceClass}">${catPercent}%</td>
+        `;
+        tbody.appendChild(row);
+    });
+
+    document.querySelector('.controls').style.display = 'none';
+    resultDiv.style.display = 'block';
+    resultDiv.scrollIntoView({ behavior: 'smooth' });
+}
+
+initQuiz();
+</script>
+
+</body>
+</html>

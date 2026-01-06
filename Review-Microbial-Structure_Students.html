@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microbial Structure & Function Review Exam</title>
+    <style>
+        :root {
+            --primary: #4a4e69;
+            --secondary: #9a8c98;
+            --accent: #c9ada7;
+            --bg-gradient: linear-gradient(135deg, #f2e9e4 0%, #c9ada7 100%);
+            --card-bg: #ffffff;
+            --correct: #588157;
+            --incorrect: #bc4749;
+            --text: #22223b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            padding-top: 70px; /* Space for timer */
+        }
+
+        /* Sticky Timer */
+        #sticky-timer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 2.5em;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+        }
+
+        .subtitle {
+            color: #4a4e69;
+            font-size: 1.1em;
+            margin-top: 10px;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 6px solid var(--secondary);
+            transition: transform 0.2s;
+        }
+
+        .question-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        .question-text {
+            font-weight: 700;
+            font-size: 1.15em;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #fdfdfd;
+            border: 2px solid #e0e0e0;
+            padding: 15px;
+            text-align: left;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1em;
+            color: #444;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #f4f4f9;
+            border-color: var(--secondary);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.8;
+        }
+
+        .option-btn.selected-correct {
+            background-color: #d8f3dc;
+            border-color: var(--correct);
+            color: #1b4332;
+            font-weight: bold;
+        }
+
+        .option-btn.selected-incorrect {
+            background-color: #ffccd5;
+            border-color: var(--incorrect);
+            color: #590d22;
+            font-weight: bold;
+        }
+
+        .option-btn.revealed {
+            background-color: #d8f3dc;
+            border-color: var(--correct);
+            color: #1b4332;
+            box-shadow: 0 0 0 2px var(--correct);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            border-left: 4px solid #adb5bd;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .feedback.show { display: block; animation: fadeIn 0.4s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .controls {
+            text-align: center;
+            margin: 50px 0;
+        }
+
+        #finishBtn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        #finishBtn:hover {
+            background-color: #22223b;
+            transform: scale(1.05);
+        }
+
+        /* Results */
+        #results-container {
+            display: none;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 3em;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+
+        .msg-box {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .msg-fail { background-color: #ffccd5; color: var(--incorrect); }
+        .msg-pass { background-color: #d8f3dc; color: var(--correct); }
+
+        /* Analytics Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            text-align: left;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        th { background-color: #f4f4f9; color: var(--primary); }
+        .good { color: var(--correct); font-weight: bold; }
+        .bad { color: var(--incorrect); font-weight: bold; }
+
+        /* Study Notes */
+        #study-notes {
+            margin-top: 40px;
+            text-align: left;
+            border-top: 2px dashed #ccc;
+            padding-top: 20px;
+            display: none;
+        }
+
+        .note-item {
+            background: #fff0f3;
+            border-left: 5px solid var(--incorrect);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .note-q { font-weight: bold; margin-bottom: 5px; color: #333; }
+        .note-rat { font-style: italic; color: #555; }
+
+        .restart-btn {
+            background: var(--primary);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 30px;
+            font-size: 1em;
+        }
+    </style>
+</head>
+<body>
+
+<div id="sticky-timer">
+    <span>⏱️ Time: <span id="time-display">00:00</span></span>
+    <span>📊 Progress: <span id="progress-display">0/150</span></span>
+</div>
+
+<div class="container">
+    <header>
+        <h1>Microbial Structure & Function</h1>
+        <div class="subtitle">Comprehensive Review | 150 Questions</div>
+    </header>
+
+    <div id="quiz-container">
+        </div>
+
+    <div class="controls">
+        <button id="finishBtn" onclick="finishExam()">Finish & View Results</button>
+    </div>
+
+    <div id="results-container">
+        <h2>Exam Results</h2>
+        <div class="score-display" id="final-score">0%</div>
+        <div id="result-message" class="msg-box"></div>
+        
+        <h3>Topic Performance</h3>
+        <table id="analytics-table">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Count</th>
+                    <th>Score</th>
+                    <th>Performance</th>
+                </tr>
+            </thead>
+            <tbody id="analytics-body"></tbody>
+        </table>
+
+        <div id="study-notes">
+            <h3 style="color:var(--incorrect);">Study Notes: Incorrect Answers</h3>
+            <p>Review the rationales below to improve your understanding.</p>
+            <div id="notes-list"></div>
+        </div>
+
+        <button class="restart-btn" onclick="location.reload()">Restart Exam</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+  // PART 1 (Questions 1-50)
+  {
+    q: "1. Which of the following best describes the function of Hopanoids in bacterial cell membranes?",
+    options: ["Facilitate active transport across the membrane", "Maintain membrane fluidity under stress", "Anchor proteins to the cytoskeleton", "Serve as precursors for steroid synthesis"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "Hopanoids are sterol-like molecules in bacteria that reinforce the membrane and maintain fluidity/stability, similar to cholesterol in eukaryotes."
+  },
+  {
+    q: "2. A bacterium loses the ability to form a functional MreB protein. Which morphology is most likely affected?",
+    options: ["Coccus becomes bacillus", "Bacillus becomes coccus", "Vibrio becomes spirillum", "Spirillum becomes filamentous"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "MreB is an actin homolog that forms a coil to maintain the rod (bacillus) shape. Loss of MreB causes rod-shaped bacteria to become spherical (coccus)."
+  },
+  {
+    q: "3. Which component of Gram-negative bacteria is primarily responsible for the strong endotoxic response in humans?",
+    options: ["Peptidoglycan", "Lipid A", "Porins", "O-antigen"],
+    correct: 1,
+    category: "Pathogenesis",
+    rationale: "Lipid A is the toxic moiety of Lipopolysaccharide (LPS), acting as a potent endotoxin that triggers immune responses."
+  },
+  {
+    q: "4. What is the primary advantage of having periplasmic flagella (axial filaments) in spirochetes?",
+    options: ["Enhanced energy conservation", "Increased resistance to antibiotics", "Improved motility in viscous environments", "Greater ability to form biofilms"],
+    correct: 2,
+    category: "Motility",
+    rationale: "The corkscrew motion generated by periplasmic flagella allows spirochetes to burrow through viscous environments (like mucus) effectively."
+  },
+  {
+    q: "5. Which ribosomal component is responsible for catalyzing peptide bond formation during translation?",
+    options: ["30S rRNA", "50S rRNA", "Ribosomal protein L7/L12", "IF-2 initiation factor"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "The peptidyl transferase activity resides in the 23S rRNA, which is a component of the large (50S) ribosomal subunit."
+  },
+  {
+    q: "6. A mutation that disrupts the function of the bacterial Sec pathway would most directly inhibit which process?",
+    options: ["DNA replication", "Protein secretion across the plasma membrane", "Lipid synthesis", "Flagellar rotation"],
+    correct: 1,
+    category: "Transport & Secretion",
+    rationale: "The Sec (Secretory) pathway is the major route for translocating unfolded proteins across the cytoplasmic membrane."
+  },
+  {
+    q: "7. Which structure allows Gram-positive bacteria to regulate ion movement and autolysin activity?",
+    options: ["Lipoteichoic acids", "Porins", "Lipopolysaccharides", "Axial filaments"],
+    correct: 0,
+    category: "Cell Structure",
+    rationale: "Teichoic and lipoteichoic acids are negatively charged polymers in Gram-positive walls that regulate cation flow and autolysin activity."
+  },
+  {
+    q: "8. In bacteria, the FtsZ protein is directly involved in which cellular function?",
+    options: ["DNA repair", "Cell wall cross-linking", "Septum formation during cell division", "Flagellar assembly"],
+    correct: 2,
+    category: "Cell Division",
+    rationale: "FtsZ is a tubulin homolog that forms the Z-ring at the mid-cell to orchestrate septum formation and cell division."
+  },
+  {
+    q: "9. What advantage do bacteria gain from possessing carboxysomes?",
+    options: ["Oxidation of toxic metabolic byproducts", "Protection of nitrogenase from oxygen", "Concentration of CO2 to enhance carbon fixation", "Storage of iron and phosphate"],
+    correct: 2,
+    category: "Metabolism",
+    rationale: "Carboxysomes are protein shells that concentrate CO2 around the enzyme RuBisCO, increasing the efficiency of carbon fixation."
+  },
+  {
+    q: "10. Which of the following structures is directly associated with antibiotic resistance in Gram-negative bacteria?",
+    options: ["S-layer", "Outer membrane porins", "LPS O-antigen", "Crystal inclusion bodies"],
+    correct: 1,
+    category: "Transport & Secretion",
+    rationale: "Changes or mutations in porins can prevent antibiotics from entering the cell, a common resistance mechanism."
+  },
+  {
+    q: "11. Which structure in bacteria is most directly involved in DNA uptake during natural transformation?",
+    options: ["Type III secretion system", "Type IV pili", "Fimbriae", "S-layer proteins"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "Type IV pili are often required to bind and retract extracellular DNA into the cell during natural transformation."
+  },
+  {
+    q: "12. The primary role of bacterial topoisomerase IV is to:",
+    options: ["Initiate DNA replication", "Introduce negative supercoils into DNA", "Decatenate daughter chromosomes after replication", "Repair UV-induced thymine dimers"],
+    correct: 2,
+    category: "Genetics & Molecular Bio",
+    rationale: "Topoisomerase IV unlinks (decatenates) the two circular chromosomes after replication so they can segregate."
+  },
+  {
+    q: "13. Which structure enables bacteria to survive sudden osmotic downshifts (e.g., moving from high salt to freshwater)?",
+    options: ["Mechanosensitive channels", "Efflux pumps", "S-layer", "Fimbriae"],
+    correct: 0,
+    category: "Physiology",
+    rationale: "Mechanosensitive channels open in response to membrane tension caused by water influx, allowing solutes to escape and preventing lysis."
+  },
+  {
+    q: "14. What is the main functional role of the bacterial glycocalyx when present as a capsule?",
+    options: ["Provides structural support to peptidoglycan", "Enhances nutrient uptake", "Protects against phagocytosis", "Generates proton motive force"],
+    correct: 2,
+    category: "Pathogenesis",
+    rationale: "Capsules are slippery layers that make it difficult for immune cells (phagocytes) to engulf the bacteria."
+  },
+  {
+    q: "15. Which bacterial secretion system is structurally related to the flagellar basal body?",
+    options: ["Type I", "Type III", "Type IV", "Sec pathway"],
+    correct: 1,
+    category: "Transport & Secretion",
+    rationale: "The Type III secretion system (injectisome) shares significant structural and evolutionary homology with the flagellar basal body."
+  },
+  {
+    q: "16. The proton motive force (PMF) is generated primarily by:",
+    options: ["ATP hydrolysis by FoF1 ATP synthase", "Electron transport chain activity", "Glycolytic substrate-level phosphorylation", "Fermentation end-product production"],
+    correct: 1,
+    category: "Metabolism",
+    rationale: "The electron transport chain pumps protons out of the cell, establishing the electrochemical gradient known as PMF."
+  },
+  {
+    q: "17. What is the main functional role of the archaeal S-layer?",
+    options: ["Protein secretion", "Osmotic stability and structural integrity", "Storage of inorganic ions", "Attachment to host cells"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "In many archaea lacking a cell wall, the S-layer provides the primary structural support and osmotic protection."
+  },
+  {
+    q: "18. Which bacterial component is essential for detecting chemical gradients during chemotaxis?",
+    options: ["CheY response regulator", "MCPs (methyl-accepting chemotaxis proteins)", "FtsA", "MinCDE system"],
+    correct: 1,
+    category: "Signal Transduction",
+    rationale: "MCPs are the transmembrane receptors that sense attractants and repellents in the environment."
+  },
+  {
+    q: "19. The function of the bacterial Min system (MinC, MinD, MinE) is to:",
+    options: ["Ensure septum formation occurs at midcell", "Repair DNA mismatches", "Stabilize ribosomal subunits", "Regulate LPS synthesis"],
+    correct: 0,
+    category: "Cell Division",
+    rationale: "The Min system oscillates between poles to inhibit FtsZ polymerization there, forcing the Z-ring to form only at the mid-cell."
+  },
+  {
+    q: "20. Which part of lipopolysaccharide (LPS) provides species-specific antigenic variation?",
+    options: ["Lipid A", "Core polysaccharide", "O-antigen", "KDO (keto-deoxyoctonate)"],
+    correct: 2,
+    category: "Cell Structure",
+    rationale: "The O-antigen is the outermost repetitive glycan polymer that varies highly among species, serving as a specific antigen."
+  },
+  {
+    q: "21. Bacterial microcompartments differ from eukaryotic organelles primarily because they:",
+    options: ["Are surrounded by lipid bilayers", "Are bounded by protein shells", "Contain DNA", "Are capable of autonomous replication"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "Unlike lipid-bound eukaryotic organelles, bacterial microcompartments (like carboxysomes) are enclosed by a polyhedral protein shell."
+  },
+  {
+    q: "22. The major function of porins in Gram-negative bacteria is to:",
+    options: ["Transport large proteins", "Facilitate passive diffusion of small hydrophilic molecules", "Anchor LPS to the outer membrane", "Stabilize the peptidoglycan layer"],
+    correct: 1,
+    category: "Transport & Secretion",
+    rationale: "Porins form water-filled channels allowing small nutrients and salts to diffuse passively across the outer membrane."
+  },
+  {
+    q: "23. Which enzyme is responsible for cross-linking peptidoglycan strands during cell wall synthesis?",
+    options: ["Autolysin", "Transpeptidase", "Transglycosylase", "Amidase"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "Transpeptidases (PBPs) form the peptide cross-links between glycan chains, giving the cell wall its strength."
+  },
+  {
+    q: "24. In Gram-positive bacteria, which structure is most important for regulating autolysin activity, preventing uncontrolled cell wall degradation?",
+    options: ["Lipoteichoic acids", "Porins", "Mycolic acids", "Endospores"],
+    correct: 0,
+    category: "Cell Structure",
+    rationale: "Lipoteichoic acids bind protons to lower pH locally, which regulates the activity of autolysins."
+  },
+  {
+    q: "25. What is the function of the bacterial CRISPR-Cas system?",
+    options: ["Repair oxidative DNA damage", "Provide adaptive immunity against foreign genetic elements", "Enhance transcription of housekeeping genes", "Regulate quorum sensing"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "CRISPR-Cas acts as an immune memory system, degrading foreign DNA (like phage genomes) that the bacterium has encountered before."
+  },
+  {
+    q: "26. In Gram-negative bacteria, which protein complex determines the asymmetry of the outer membrane by flipping lipopolysaccharides to the external leaflet?",
+    options: ["SecYEG", "LptABCDEFG complex", "BamA-E complex", "MsbA transporter"],
+    correct: 1,
+    category: "Transport & Secretion",
+    rationale: "The Lpt (Lipopolysaccharide transport) complex bridges the periplasm to transport LPS to the cell surface."
+  },
+  {
+    q: "27. Which cytoskeletal protein determines the curved morphology of Vibrio species?",
+    options: ["MreB", "FtsZ", "CreS (Crescentin)", "ParM"],
+    correct: 2,
+    category: "Cell Structure",
+    rationale: "Crescentin (CreS) localizes to the inner curvature of the cell, inducing the characteristic comma shape of Vibrio."
+  },
+  {
+    q: "28. Which proton-driven system retracts Type IV pili, generating significant pulling force for twitching motility?",
+    options: ["PilT ATPase", "PilU ATPase", "Tol-Pal complex", "MotAB stator"],
+    correct: 0,
+    category: "Motility",
+    rationale: "PilT is the ATPase motor responsible for depolymerizing and retracting the pilus fiber."
+  },
+  {
+    q: "29. Defects in the MurJ flippase would most directly impair:",
+    options: ["Transpeptidation of cell wall peptides", "Transport of lipid II precursors across the cytoplasmic membrane", "Removal of old peptidoglycan", "LPS export to the outer membrane"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "MurJ flips Lipid II (the peptidoglycan building block) from the inner to the outer face of the cytoplasmic membrane."
+  },
+  {
+    q: "30. Which secretion system can translocate folded proteins across the inner membrane, unlike the Sec pathway?",
+    options: ["Type II", "Twin-arginine translocation (Tat) system", "Type III", "Type V"],
+    correct: 1,
+    category: "Transport & Secretion",
+    rationale: "The Tat system specifically transports fully folded proteins, often those containing cofactors."
+  },
+  {
+    q: "31. The structural integrity of archaeal cell membranes under extreme temperatures is primarily due to:",
+    options: ["Hopanoids", "Ether-linked isoprenoid chains", "Peptidoglycan cross-linking", "Lipid rafts enriched in sterols"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "Ether linkages are chemically more stable than ester linkages, and isoprenoid chains (often forming monolayers) resist heat denaturation."
+  },
+  {
+    q: "32. Which complex ensures correct beta-barrel outer membrane protein assembly in Gram-negative bacteria?",
+    options: ["SecA", "Bam complex", "TonB complex", "LptC"],
+    correct: 1,
+    category: "Transport & Secretion",
+    rationale: "The Bam (Beta-barrel Assembly Machine) complex folds and inserts beta-barrel proteins into the outer membrane."
+  },
+  {
+    q: "33. In bacteria using chemolithotrophic electron transport, sulfur oxidation often requires which specialized compartment?",
+    options: ["Sulfisomes", "Carboxysomes", "Acidocalcisomes", "Thiosulfate-oxidizing microcompartments"],
+    correct: 3,
+    category: "Metabolism",
+    rationale: "Specialized microcompartments sequester toxic intermediates or concentrate enzymes for sulfur oxidation."
+  },
+  {
+    q: "34. Loss of the Tol-Pal system would most critically impair:",
+    options: ["Cell septation", "Maintenance of outer membrane integrity", "ATP synthesis", "Flagellar rotation"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "Tol-Pal is essential for maintaining the integrity of the outer membrane, particularly during cell division/invagination."
+  },
+  {
+    q: "35. Which enzyme is essential for synthesizing the unusual beta-1->3 glycan backbone of archaeal pseudomurein?",
+    options: ["Pseudoglycan transketolase", "Pseudomurein glycosyltransferase", "Archaeal transpeptidyl synthase", "Murein endopeptidase A"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "Pseudomurein glycosyltransferase creates the specific beta-1,3 linkages found in archaeal walls."
+  },
+  {
+    q: "36. The function of the proton-driven MotAB stator units in flagella is to:",
+    options: ["Rotate the basal body by ATP hydrolysis", "Couple ion flow to torque generation", "Anchor the flagellum to the S-layer", "Mediate chemotaxis signal transduction"],
+    correct: 1,
+    category: "Motility",
+    rationale: "MotAB acts as the stator, using the proton motive force to generate torque that spins the rotor."
+  },
+  {
+    q: "37. Which protein acts as the master regulator initiating endospore formation in Bacillus spp.?",
+    options: ["Spo0A", "SigH", "SpolIE", "DivIVA"],
+    correct: 0,
+    category: "Differentiation",
+    rationale: "Spo0A is the master transcriptional regulator that triggers the cascade of sporulation events when phosphorylated."
+  },
+  {
+    q: "38. What is the main function of cardiolipin microdomains in bacterial membranes?",
+    options: ["Decrease membrane permeability", "Recruit proteins for cell division and stress responses", "Increase membrane fluidity", "Inhibit electron transport chain activity"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "Cardiolipin concentrates at cell poles and septa, recruiting proteins needed for division and osmoregulation."
+  },
+  {
+    q: "39. Which structure enables Mycobacterium spp. to resist hydrophobic antibiotics and desiccation?",
+    options: ["Teichoic acids", "Mycolic acid layer", "S-layer", "Porins OmpA and OmpC"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "The thick, waxy mycolic acid layer serves as an effective barrier against dehydration and chemical agents."
+  },
+  {
+    q: "40. The Hfq protein in bacteria functions primarily to:",
+    options: ["Unwind DNA for replication", "Facilitate sRNA-mRNA interactions", "Insert beta-barrel proteins", "Regulate chaperone activity"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "Hfq acts as an RNA chaperone, helping small regulatory RNAs (sRNAs) pair with their target mRNAs."
+  },
+  {
+    q: "41. Which part of the bacterial ribosome directly interacts with the Shine-Dalgarno sequence during initiation?",
+    options: ["16S rRNA", "23S rRNA", "30S ribosomal protein S1", "IF-3"],
+    correct: 0,
+    category: "Genetics & Molecular Bio",
+    rationale: "The 3' end of the 16S rRNA is complementary to the Shine-Dalgarno sequence, allowing the ribosome to bind the mRNA."
+  },
+  {
+    q: "42. Which metalloprotein is essential for detoxifying reactive oxygen species in strict aerobes?",
+    options: ["Cytochrome aa3 oxidase", "Fe/Mn-superoxide dismutase", "Ferredoxin", "Rubrerythrin"],
+    correct: 1,
+    category: "Physiology",
+    rationale: "Superoxide dismutase (SOD) converts toxic superoxide radicals into hydrogen peroxide and oxygen."
+  },
+  {
+    q: "43. The archaeal reverse gyrase enzyme is uniquely associated with:",
+    options: ["Low-temperature growth", "High-temperature genome stabilization", "Oxidative stress", "Protein glycosylation"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "Reverse gyrase introduces positive supercoils, preventing DNA from melting at the extremely high temperatures found in hyperthermophiles."
+  },
+  {
+    q: "44. The ParA/ParB system primarily ensures:",
+    options: ["Proper chromosome partitioning", "DNA repair", "Ribosomal assembly", "Control of autolysin activity"],
+    correct: 0,
+    category: "Cell Division",
+    rationale: "ParA and ParB work together to segregate chromosomes (and plasmids) to opposite poles before cell division."
+  },
+  {
+    q: "45. Which structure allows bacteria to concentrate CO2 up to 1000-fold over cytosolic levels?",
+    options: ["Carboxysomes", "Pyrenoids", "Cytosolic vesicles", "Rubredoxin cages"],
+    correct: 0,
+    category: "Metabolism",
+    rationale: "Carboxysomes encapsulate carbonic anhydrase and RuBisCO to create a high-CO2 environment for efficient fixation."
+  },
+  {
+    q: "46. The function of Sortase A in Gram-positive bacteria is to:",
+    options: ["Anchor proteins to peptidoglycan via LPXTG motifs", "Polymerize teichoic acids", "Cross-link lipid II precursors", "Degrade host antibodies"],
+    correct: 0,
+    category: "Cell Structure",
+    rationale: "Sortase A recognizes the LPXTG motif on surface proteins and covalently anchors them to the cell wall."
+  },
+  {
+    q: "47. What advantage do magnetosomes provide to magnetotactic bacteria?",
+    options: ["Regulation of internal pH", "Alignment with geomagnetic fields to optimize oxygen gradients", "Detoxification of heavy metals", "Enhanced nutrient storage"],
+    correct: 1,
+    category: "Physiology",
+    rationale: "Magnetosomes act as compass needles, helping bacteria navigate vertically to find optimal oxygen concentrations."
+  },
+  {
+    q: "48. Which of the following is a key determinant of polar localization of bacterial chemoreceptors?",
+    options: ["Lipid A modification", "Cytoskeletal interactions with chemoreceptor arrays", "FtsZ polymerization", "Sec-dependent secretion"],
+    correct: 1,
+    category: "Signal Transduction",
+    rationale: "Chemoreceptor arrays are anchored at the poles, often via interactions with cytoskeletal elements like ParA."
+  },
+  {
+    q: "49. The main function of bacterial polyphosphate granules is to:",
+    options: ["Store energy-rich phosphate bonds", "Generate NADPH", "Anchor chemoreceptors", "Detoxify peroxides"],
+    correct: 0,
+    category: "Metabolism",
+    rationale: "Polyphosphate granules serve as a reserve of inorganic phosphate and energy."
+  },
+  {
+    q: "50. Which protein regulates the switch between clockwise and counterclockwise flagellar rotation?",
+    options: ["CheR", "CheB", "CheY-P", "CheA"],
+    correct: 2,
+    category: "Signal Transduction",
+    rationale: "Phosphorylated CheY (CheY-P) binds to the flagellar motor switch (FliM), causing it to reverse direction (tumble)."
+  },
+  // PART 2 (Questions 51-100)
+  {
+    q: "51. Which structure controls selective permeability in bacteria?",
+    options: ["Peptidoglycan", "Cytoplasmic membrane", "Outer membrane", "LPS O-antigen"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "The cytoplasmic (inner) membrane is the primary barrier controlling what enters and exits the cell cytoplasm."
+  },
+  {
+    q: "52. The periplasm is located between the:",
+    options: ["Inner membrane and cytoplasm", "Outer membrane and cytoplasmic membrane", "Peptidoglycan and capsule", "Flagellum and membrane"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "In Gram-negative bacteria, the periplasm is the space sandwiched between the inner and outer membranes."
+  },
+  {
+    q: "53. Mycolic acids are characteristic of:",
+    options: ["Streptococci", "Mycobacteria", "Spirochetes", "Rickettsiae"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "Mycobacteria (like M. tuberculosis) are defined by their unique, waxy mycolic acid cell wall."
+  },
+  {
+    q: "54. What is the fundamental role of teichoic acids?",
+    options: ["Motility", "Ion homeostasis and cell wall maintenance", "DNA replication", "Gas vesicle formation"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "Teichoic acids provide rigidity to the Gram-positive wall and regulate the movement of cations."
+  },
+  {
+    q: "55. Hopanoids function similarly to:",
+    options: ["Ergosterol", "Peptidoglycan", "Porins", "Reverse gyrase"],
+    correct: 0,
+    category: "Cell Structure",
+    rationale: "Hopanoids are bacterial analogs of sterols (like ergosterol or cholesterol) that stabilize the membrane."
+  },
+  {
+    q: "56. Which structure forms a crystalline, protective outer layer in some archaea?",
+    options: ["Capsule", "S-layer", "Mycolic acid coat", "Flagellum"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "The Surface (S) layer is a rigid, crystalline protein array common in Archaea."
+  },
+  {
+    q: "57. The Z-ring responsible for cytokinesis is composed of:",
+    options: ["MreB", "FtsZ", "Crescentin", "ParB"],
+    correct: 1,
+    category: "Cell Division",
+    rationale: "FtsZ polymerizes to form the Z-ring, which contracts to pinch the cell in two."
+  },
+  {
+    q: "58. Chemotaxis sensors are primarily located at:",
+    options: ["Midcell", "Division septum", "Cell poles", "Periplasmic space"],
+    correct: 2,
+    category: "Signal Transduction",
+    rationale: "Chemoreceptors cluster at the cell poles to form a highly sensitive sensory array."
+  },
+  {
+    q: "59. The outer membrane of Gram-negative bacteria is stabilized by:",
+    options: ["Lipoteichoic acids", "Calcium-lipid A interactions", "Peptidoglycan bridges", "Reverse gyrase"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "Divalent cations like calcium bridge the negative charges of Lipid A phosphates, stabilizing the outer membrane."
+  },
+  {
+    q: "60. Beta-barrel proteins are assembled by:",
+    options: ["SecYEG", "Bam complex", "Lpt complex", "Lol system"],
+    correct: 1,
+    category: "Transport & Secretion",
+    rationale: "The Bam complex is the machine responsible for integrating beta-barrel proteins into the outer membrane."
+  },
+  {
+    q: "61. The structural unit of peptidoglycan is:",
+    options: ["NAG-NAM + peptide", "Glucose polymers", "Ribose-phosphate chains", "Dextran"],
+    correct: 0,
+    category: "Cell Structure",
+    rationale: "Peptidoglycan consists of repeating N-acetylglucosamine (NAG) and N-acetylmuramic acid (NAM) units linked to peptides."
+  },
+  {
+    q: "62. What anchors Gram-positive proteins to the cell wall?",
+    options: ["PilT", "Sortase A", "MotA", "CheY"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "Sortase enzymes covalently attach surface proteins to the peptidoglycan mesh."
+  },
+  {
+    q: "63. Exopolysaccharide (EPS) matrix of biofilms primarily provides:",
+    options: ["Electron transport", "Structural stability", "Nutrient synthesis", "DNA replication"],
+    correct: 1,
+    category: "Physiology",
+    rationale: "EPS acts as the 'glue' that holds the biofilm together and protects the cells within."
+  },
+  {
+    q: "64. Gas vesicles in aquatic microbes primarily regulate:",
+    options: ["pH", "Flotation", "Temperature stability", "Antibiotic resistance"],
+    correct: 1,
+    category: "Physiology",
+    rationale: "Gas vesicles provide buoyancy, allowing cells to float to optimal light or oxygen levels."
+  },
+  {
+    q: "65. Which archaeal lipid adaptation increases membrane stability?",
+    options: ["Ester bonds", "Ether bonds + isoprenoid chains", "Branched fatty acids", "Polyunsaturated chains"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "Ether bonds and branched isoprenoid chains are much more resistant to heat and chemical attack than ester-linked fatty acids."
+  },
+  {
+    q: "66. The periplasm contains:",
+    options: ["Ribosomes", "Detoxifying enzymes", "ATP synthase", "Nucleoid"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "The periplasm is rich in enzymes for nutrient processing, detoxification, and protein folding."
+  },
+  {
+    q: "67. Which structure drives twitching motility?",
+    options: ["PilT-mediated Type IV pili", "Flagella", "Axial filaments", "FtsZ"],
+    correct: 0,
+    category: "Motility",
+    rationale: "Twitching is a 'grappling hook' mechanism driven by the extension and PilT-mediated retraction of Type IV pili."
+  },
+  {
+    q: "68. Mechanosensitive channels prevent:",
+    options: ["DNA loss", "Cell lysis during osmotic downshock", "Protein degradation", "LPS release"],
+    correct: 1,
+    category: "Physiology",
+    rationale: "They act as emergency safety valves to release pressure when a cell enters a hypotonic environment."
+  },
+  {
+    q: "69. Which cytoskeletal protein shapes rod-shaped bacteria?",
+    options: ["MreB", "FtsZ", "MinD", "ParA"],
+    correct: 0,
+    category: "Cell Structure",
+    rationale: "MreB forms helical filaments that guide cell wall synthesis to create a rod shape."
+  },
+  {
+    q: "70. Archaea lacking a cell wall often reinforce structure with:",
+    options: ["Mycolic acids", "S-layer", "Lipoteichoic acids", "Porins"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "For many archaea, the paracrystalline S-layer is the only structural boundary outside the membrane."
+  },
+  {
+    q: "71. TonB-dependent transport moves:",
+    options: ["Ions", "Large iron-siderophore complexes", "Sugars", "Water"],
+    correct: 1,
+    category: "Transport & Secretion",
+    rationale: "TonB provides energy to transport scarce but essential nutrients like iron-siderophores across the outer membrane."
+  },
+  {
+    q: "72. Capsules primarily protect against:",
+    options: ["Osmosis", "Phagocytosis", "Heat", "UV radiation"],
+    correct: 1,
+    category: "Pathogenesis",
+    rationale: "The slippery capsule prevents immune cells from adhering to and engulfing the bacterium."
+  },
+  {
+    q: "73. Lipid II flipping requires:",
+    options: ["MurJ", "FtsA", "CheA", "BamA"],
+    correct: 0,
+    category: "Cell Structure",
+    rationale: "MurJ is the 'flippase' that moves the peptidoglycan precursor Lipid II to the outside of the membrane."
+  },
+  {
+    q: "74. Magnetosomes help bacteria navigate:",
+    options: ["Carbon gradients", "Salinity gradients", "Magnetic fields to reach optimal oxygen levels", "UV gradients"],
+    correct: 2,
+    category: "Physiology",
+    rationale: "Bacteria use magnetic fields to orient themselves up or down to find the right oxygen zone (magnetotaxis)."
+  },
+  {
+    q: "75. The outer leaflet of Gram-negative outer membrane consists mainly of:",
+    options: ["Phospholipids", "LPS", "Peptidoglycan", "Archaeal lipids"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "The outer membrane is asymmetric, with LPS making up the outer face and phospholipids the inner face."
+  },
+  {
+    q: "76. DNA supercoiling is primarily regulated by:",
+    options: ["FtsZ", "Gyrase", "MreB", "Sortase"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "DNA gyrase (a topoisomerase) introduces negative supercoils to compact DNA."
+  },
+  {
+    q: "77. Reverse gyrase is found mainly in:",
+    options: ["Psychrophiles", "Hyperthermophiles", "Mesophiles", "Cyanobacteria"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "It introduces positive supercoils to stabilize DNA against heat denaturation."
+  },
+  {
+    q: "78. Topoisomerase IV mainly functions in:",
+    options: ["Initiation", "Decatenation", "Transcription", "DNA repair"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "It unlinks (decatenates) the interlinked circular chromosomes after replication."
+  },
+  {
+    q: "79. Which RNA polymerase subunit recognizes promoters?",
+    options: ["Beta", "Alpha", "Sigma", "Omega"],
+    correct: 2,
+    category: "Genetics & Molecular Bio",
+    rationale: "The sigma factor directs the polymerase to specific promoter sequences."
+  },
+  {
+    q: "80. Ribosomal decoding occurs in the:",
+    options: ["23S rRNA", "16S rRNA", "S1 protein", "L7/L12"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "The 16S rRNA (in the 30S subunit) checks the match between the mRNA codon and tRNA anticodon."
+  },
+  {
+    q: "81. CRISPR arrays contain:",
+    options: ["tRNA genes", "Spacers from foreign DNA", "Riboswitches", "Transposons"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "The spacers are snippets of DNA captured from previous viral invaders, serving as immune memory."
+  },
+  {
+    q: "82. RecA primarily catalyzes:",
+    options: ["Replication", "Homologous recombination", "Lipid synthesis", "Chemotaxis"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "RecA facilitates the strand exchange between homologous DNA sequences during repair or recombination."
+  },
+  {
+    q: "83. Bacterial chromosomal segregation is aided by:",
+    options: ["ParA-ParB", "MreB", "FtsK", "CheZ"],
+    correct: 0,
+    category: "Cell Division",
+    rationale: "The Par system physically separates the replicated chromosomes to ensure each daughter cell gets one."
+  },
+  {
+    q: "84. The Shine-Dalgarno sequence pairs with:",
+    options: ["23S rRNA", "16S rRNA", "mRNA codons", "tRNA anticodons"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "It base-pairs with the 16S rRNA to align the ribosome correctly on the mRNA."
+  },
+  {
+    q: "85. Stringent response is triggered by:",
+    options: ["ATP", "ppGpp", "FAD", "Ubiquinone"],
+    correct: 1,
+    category: "Metabolism",
+    rationale: "The accumulation of ppGpp (guanosine tetraphosphate) signals nutritional stress, halting growth."
+  },
+  {
+    q: "86. Hfq acts as a chaperone for:",
+    options: ["tRNAs", "Small regulatory RNAs", "Ribosomal proteins", "DNA primers"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "Hfq stabilizes sRNAs and helps them bind to their target mRNA molecules."
+  },
+  {
+    q: "87. Sigma factor switching regulates:",
+    options: ["Cell division", "Sporulation and stress responses", "Biofilm degradation", "RNA degradation"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "Using alternative sigma factors allows the cell to rapidly change gene expression programs (e.g., for sporulation)."
+  },
+  {
+    q: "88. The primary driver of transcription termination (intrinsic) is:",
+    options: ["Rho", "Hairpin + U-tract", "FtsZ", "NusA only"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "A stem-loop hairpin followed by a run of Uracils destabilizes the RNA polymerase, causing it to fall off."
+  },
+  {
+    q: "89. A plasmid with partitioning genes ensures:",
+    options: ["High copy number", "Stable inheritance", "Antibiotic resistance", "Recombination"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "Partitioning systems ensure plasmids are actively distributed to daughter cells, preventing loss."
+  },
+  {
+    q: "90. Bacterial DNA is compacted by:",
+    options: ["Histones", "NAPs (HU, IHF)", "Tubulin", "RecBCD"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "Nucleoid-Associated Proteins (NAPs) like HU and IHF bend and wrap DNA to fit it inside the cell."
+  },
+  {
+    q: "91. Lac repressor inhibits transcription by binding the:",
+    options: ["Operator", "Promoter", "Enhancer", "Ribosome-binding site"],
+    correct: 0,
+    category: "Genetics & Molecular Bio",
+    rationale: "The repressor binds the operator sequence, physically blocking RNA polymerase from moving forward."
+  },
+  {
+    q: "92. Quorum sensing regulates genes based on:",
+    options: ["Temperature", "Population density", "pH", "Light"],
+    correct: 1,
+    category: "Signal Transduction",
+    rationale: "Bacteria sense the concentration of autoinducer molecules to determine if their population is high enough to act as a group."
+  },
+  {
+    q: "93. Transposases catalyze:",
+    options: ["DNA polymerization", "DNA excision/insertion", "RNA elongation", "Lipid synthesis"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "Transposases cut the transposon out of one site and paste it into another."
+  },
+  {
+    q: "94. Riboswitches regulate:",
+    options: ["Translation or transcription via metabolite binding", "DNA replication", "Sporulation exclusively", "Biofilm EPS production"],
+    correct: 0,
+    category: "Genetics & Molecular Bio",
+    rationale: "Riboswitches are mRNA segments that bind small molecules, changing shape to turn genes on or off."
+  },
+  {
+    q: "95. The SOS response is triggered by:",
+    options: ["Nutrient surplus", "DNA damage", "Quorum signals", "Heat"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "Massive DNA damage creates single-stranded DNA, which activates RecA and triggers the SOS repair system."
+  },
+  {
+    q: "96. Base excision repair removes:",
+    options: ["Bulky adducts", "Deaminated bases", "Double-strand breaks", "Mismatches"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "It specifically removes small, non-helix-distorting lesions like damaged or incorrect bases."
+  },
+  {
+    q: "97. Mismatch repair uses methyl labels on:",
+    options: ["RNA", "Old DNA strands", "Ribosomes", "Lipids"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "The cell assumes the older, methylated strand is correct and repairs the unmethylated (new) strand."
+  },
+  {
+    q: "98. Transduction requires:",
+    options: ["Plasmids", "Bacteriophages", "Pili", "CRISPR"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "Transduction is the transfer of DNA from one bacterium to another by a virus (bacteriophage)."
+  },
+  {
+    q: "99. Doubling time is most influenced by:",
+    options: ["DNA polymerase alone", "Growth rate + replication fork speed", "Cell shape", "Peptidoglycan thickness"],
+    correct: 1,
+    category: "Physiology",
+    rationale: "How fast a population doubles depends on how fast they grow and replicate their DNA."
+  },
+  {
+    q: "100. DnaA initiates replication by:",
+    options: ["Closing forks", "Melting oriC", "Making primers", "Terminating replication"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "DnaA binds to the origin of replication (oriC) and separates the strands to let the machinery in."
+  },
+  // PART 3 (Questions 101-150 / New Section 1-50 in original doc)
+  {
+    q: "101. Which structure in Gram-negatives maintains outer membrane asymmetry by transporting LPS outward?",
+    options: ["Bam complex", "Lpt complex", "SecYEG", "LolCDE"],
+    correct: 1,
+    category: "Transport & Secretion",
+    rationale: "The Lpt complex powers the movement of LPS from the periplasm to the outer leaflet of the outer membrane."
+  },
+  {
+    q: "102. Crescent-shaped morphology in Vibrio is conferred by:",
+    options: ["MreB", "FtsZ", "Crescentin", "ParM"],
+    correct: 2,
+    category: "Cell Structure",
+    rationale: "Crescentin is the intermediate filament-like protein responsible for the curve."
+  },
+  {
+    q: "103. Which ATPase retracts Type IV pili to generate force?",
+    options: ["PilT", "CheY", "MotA", "TolA"],
+    correct: 0,
+    category: "Motility",
+    rationale: "PilT powers the disassembly of the pilus base, pulling the bacterium forward."
+  },
+  {
+    q: "104. MurJ is essential for:",
+    options: ["Flipping lipid II", "LPS synthesis", "Flagellar rotation", "Transcription termination"],
+    correct: 0,
+    category: "Cell Structure",
+    rationale: "MurJ transports the cell wall building block (Lipid II) across the membrane."
+  },
+  {
+    q: "105. The Tat system is distinguished from Sec because Tat:",
+    options: ["Moves unfolded proteins", "Moves folded proteins", "Does not require energy", "Is used only in Gram-positives"],
+    correct: 1,
+    category: "Transport & Secretion",
+    rationale: "Tat (Twin-arginine translocation) can move fully folded proteins, whereas Sec moves them unfolded."
+  },
+  {
+    q: "106. Archaeal membrane stability at high temperature depends on:",
+    options: ["Hopanoids", "Ether-linked isoprenoids", "S-layer cysteine bridges", "O-antigen repeats"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "Ether bonds and isoprenoid chains are chemically robust against heat."
+  },
+  {
+    q: "107. Beta-barrel outer membrane proteins are assembled by:",
+    options: ["SecA", "Bam complex", "TonB", "Sortase A"],
+    correct: 1,
+    category: "Transport & Secretion",
+    rationale: "The Bam complex is the dedicated machinery for OM protein insertion."
+  },
+  {
+    q: "108. Thiosulfate-oxidizing microcompartments function to:",
+    options: ["Detoxify intermediates", "Fix CO2", "Generate ATP", "Anchor pili"],
+    correct: 0,
+    category: "Metabolism",
+    rationale: "They contain the volatile or toxic intermediates of sulfur metabolism to prevent cell damage."
+  },
+  {
+    q: "109. Tol-Pal system is required for:",
+    options: ["Translation fidelity", "Outer membrane stability", "Nucleotide biosynthesis", "Pili retraction"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "Tol-Pal links the inner and outer membranes, vital for stability during division."
+  },
+  {
+    q: "110. Archaeal pseudomurein backbone is built by:",
+    options: ["Transpeptidase", "Pseudomurein glycosyltransferase", "MurB", "Autolysin"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "It polymerizes the sugar backbone of the archaeal cell wall."
+  },
+  {
+    q: "111. MotA/MotB stators function by:",
+    options: ["ATP hydrolysis", "Sodium influx", "Proton-coupled torque generation", "Oxidation of NADH"],
+    correct: 2,
+    category: "Motility",
+    rationale: "They channel protons (or sometimes sodium) to drive the rotation of the flagellum."
+  },
+  {
+    q: "112. Master regulator initiating sporulation:",
+    options: ["SigF", "Spo0A", "SpoIVB", "SigE"],
+    correct: 1,
+    category: "Differentiation",
+    rationale: "Spo0A phosphorylation is the decision point for entering sporulation."
+  },
+  {
+    q: "113. Cardiolipin microdomains:",
+    options: ["Increase fluidity", "Recruit division and stress proteins", "Function in translation", "Store phosphate"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "These lipid domains localize to poles/septa to organize cell division machinery."
+  },
+  {
+    q: "114. Mycolic acid function:",
+    options: ["Ribosome assembly", "Membrane rigidity", "Hydrophobic barrier", "Iron storage"],
+    correct: 2,
+    category: "Cell Structure",
+    rationale: "It creates a waxy shield against antibiotics and host defenses."
+  },
+  {
+    q: "115. Hfq mediates:",
+    options: ["DNA cleavage", "sRNA-mRNA pairing", "Fatty acid synthesis", "Porin folding"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "Hfq facilitates the interaction between regulatory sRNAs and their targets."
+  },
+  {
+    q: "116. Shine-Dalgarno recognition occurs through:",
+    options: ["23S rRNA", "16S rRNA", "Ribosomal protein S2", "EF-Tu"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "The 16S rRNA sequence binds the Shine-Dalgarno site on mRNA."
+  },
+  {
+    q: "117. Aerobes detoxify superoxide using:",
+    options: ["Rubrerythrin", "Superoxide dismutase", "Ferredoxin", "Cytochrome bd oxidase"],
+    correct: 1,
+    category: "Physiology",
+    rationale: "SOD is the primary defense against the superoxide radical."
+  },
+  {
+    q: "118. Reverse gyrase is hallmark of:",
+    options: ["Cold-adapted bacteria", "Hyperthermophiles", "Photosynthetic bacteria", "Acidophilic fungi"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "Positive supercoiling by reverse gyrase protects DNA at high temps."
+  },
+  {
+    q: "119. ParA/ParB system ensures:",
+    options: ["Chromosome partitioning", "Lipid II flipping", "Ribosome maturation", "SOS response"],
+    correct: 0,
+    category: "Cell Division",
+    rationale: "It actively segregates DNA to daughter cells."
+  },
+  {
+    q: "120. Carboxysomes concentrate CO2 by:",
+    options: ["Proton pumping", "HCO3- import", "Protein shell compartments", "ATP hydrolysis"],
+    correct: 2,
+    category: "Metabolism",
+    rationale: "The shell confines the reaction, and carbonic anhydrase inside generates high CO2."
+  },
+  {
+    q: "121. Sortase A attaches proteins to the cell wall at:",
+    options: ["LPXTG motif", "TATA box", "Shine-Dalgarno sequence", "OriC"],
+    correct: 0,
+    category: "Cell Structure",
+    rationale: "LPXTG is the specific amino acid sequence Sortase recognizes and cleaves."
+  },
+  {
+    q: "122. Magnetosomes primarily optimize:",
+    options: ["ATP yield", "Chemotaxis along oxygen gradients", "Iron storage", "Temperature adaptation"],
+    correct: 1,
+    category: "Physiology",
+    rationale: "They simplify 3D searches for oxygen into a 1D line along magnetic fields."
+  },
+  {
+    q: "123. Polar localization of chemoreceptors is due to:",
+    options: ["LPS variation", "Cytoskeletal scaffolds", "Sec-dependent export", "Random diffusion"],
+    correct: 1,
+    category: "Signal Transduction",
+    rationale: "Proteins and cytoskeleton guide the receptors to the cell poles."
+  },
+  {
+    q: "124. Polyphosphate granules function as:",
+    options: ["DNA templates", "High-energy phosphate stores", "CO2 traps", "Iron oxidation centers"],
+    correct: 1,
+    category: "Metabolism",
+    rationale: "They store phosphate for ATP synthesis or other needs during starvation."
+  },
+  {
+    q: "125. CheY-P regulates:",
+    options: ["Counterclockwise rotation", "Clockwise rotation (tumbling)", "Pili extension", "Sporulation initiation"],
+    correct: 1,
+    category: "Signal Transduction",
+    rationale: "CheY-P binding makes the motor spin clockwise, causing the cell to tumble."
+  },
+  {
+    q: "126. The Lipid A portion of LPS is synthesized on which membrane?",
+    options: ["Outer membrane", "Inner membrane", "Periplasmic vesicle", "Cytosolic ribosome surface"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "LPS synthesis starts on the cytoplasmic face of the inner membrane before being flipped."
+  },
+  {
+    q: "127. Which component directly senses methylation changes during chemotaxis?",
+    options: ["CheY", "CheA", "CheB", "MCP receptors"],
+    correct: 3,
+    category: "Signal Transduction",
+    rationale: "The MCPs are methylated/demethylated, and their conformation reflects this state."
+  },
+  {
+    q: "128. The bacterial cytoskeletal protein ParM is most functionally similar to:",
+    options: ["Tubulin", "Actin", "Intermediate filaments", "Keratin"],
+    correct: 1,
+    category: "Cell Division",
+    rationale: "ParM is an actin homolog involved in plasmid segregation."
+  },
+  {
+    q: "129. FtsZ polymerization is regulated by:",
+    options: ["MinCDE system", "TonB system", "SecYEG", "Hfq"],
+    correct: 0,
+    category: "Cell Division",
+    rationale: "MinCDE inhibits FtsZ at poles, ensuring it polymerizes only at the center."
+  },
+  {
+    q: "130. A mutation preventing formation of the Lipoarabinomannan (LAM) structure would primarily impair:",
+    options: ["DNA replication", "Mycobacterial immune evasion", "Ribosome termination", "Biofilm formation in Gram-negatives"],
+    correct: 1,
+    category: "Pathogenesis",
+    rationale: "LAM is a key surface molecule in Mycobacteria that modulates the host immune response."
+  },
+  {
+    q: "131. Bacterial topoisomerase IV prevents:",
+    options: ["Positive supercoiling", "Chromosome catenation", "mRNA degradation", "Spontaneous translation errors"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "It resolves the links (catenanes) between daughter chromosomes."
+  },
+  {
+    q: "132. The bacterial S-layer is composed mainly of:",
+    options: ["Peptidoglycan", "Mycolic acids", "Protein or glycoprotein", "Teichoic acids"],
+    correct: 2,
+    category: "Cell Structure",
+    rationale: "S-layers are ordered arrays of protein or glycoprotein subunits."
+  },
+  {
+    q: "133. Which system imports iron-bound siderophores across the outer membrane?",
+    options: ["ABC transporter", "TonB-dependent transporter", "TAT system", "Sec system"],
+    correct: 1,
+    category: "Transport & Secretion",
+    rationale: "Siderophores are too large for porins and require active TonB transport."
+  },
+  {
+    q: "134. Peptidoglycan cross-linking is catalyzed by:",
+    options: ["MraY", "Transglycosylase", "Transpeptidase", "MurC"],
+    correct: 2,
+    category: "Cell Structure",
+    rationale: "Transpeptidase enzymes perform the final cross-linking step."
+  },
+  {
+    q: "135. The cytoplasmic membrane ATP synthase uses what force?",
+    options: ["Sodium motive force only", "Proton motive force", "Iron gradient", "Electron flow directly"],
+    correct: 1,
+    category: "Metabolism",
+    rationale: "The flow of protons (PMF) through the enzyme drives ATP synthesis."
+  },
+  {
+    q: "136. Which secretion system forms a needle complex to inject effectors into host cells?",
+    options: ["Type II", "Type III", "Type IV", "Type V"],
+    correct: 1,
+    category: "Transport & Secretion",
+    rationale: "The Type III 'injectisome' acts like a molecular syringe."
+  },
+  {
+    q: "137. The lysogenic conversion of bacterial phenotype is mediated by:",
+    options: ["Group I introns", "Prophage genes", "Long noncoding RNAs", "Plasmid transposase"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "Genes carried by a prophage (virus integrated into genome) can express new traits (e.g., toxins)."
+  },
+  {
+    q: "138. Beta-lactam antibiotics target:",
+    options: ["Ribosomes", "Transpeptidases (PBPs)", "RNA polymerase", "ATP-binding cassette proteins"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "They bind and inhibit the Penicillin-Binding Proteins (transpeptidases), stopping wall synthesis."
+  },
+  {
+    q: "139. The archaeal flagellum (archaellum) differs from bacterial flagella because:",
+    options: ["It rotates counterclockwise only", "It is assembled from the base", "It runs on ATP, not PMF", "It lacks any membrane anchoring"],
+    correct: 2,
+    category: "Motility",
+    rationale: "The archaellum is powered by ATP hydrolysis, unlike the PMF-driven bacterial flagellum."
+  },
+  {
+    q: "140. Bacterial porins primarily allow:",
+    options: ["Active transport", "Passive diffusion of small solutes", "Proton pumping", "DNA uptake"],
+    correct: 1,
+    category: "Transport & Secretion",
+    rationale: "Porins are nonspecific channels for small hydrophilic molecules."
+  },
+  {
+    q: "141. O-antigen variability is important because:",
+    options: ["It increases turgor pressure", "It enables immune evasion", "It stabilizes ribosomes", "It catalyzes redox reactions"],
+    correct: 1,
+    category: "Pathogenesis",
+    rationale: "Changing the O-antigen structure helps bacteria avoid recognition by the host immune system."
+  },
+  {
+    q: "142. The major function of autolysins is:",
+    options: ["Degrade host tissues", "Cleave peptidoglycan during cell wall remodeling", "Detoxify reactive oxygen species", "Assemble beta-barrel proteins"],
+    correct: 1,
+    category: "Cell Structure",
+    rationale: "Autolysins carefully snip the wall to allow insertion of new material during growth."
+  },
+  {
+    q: "143. DnaK and GroEL are involved in:",
+    options: ["DNA replication", "Protein folding", "Peptidoglycan synthesis", "RNA hydrolysis"],
+    correct: 1,
+    category: "Genetics & Molecular Bio",
+    rationale: "They are chaperones that assist in folding proteins or refolding denatured ones."
+  },
+  {
+    q: "144. The Min system prevents septum formation:",
+    options: ["At midcell", "At the poles", "At random angles", "Only during stationary phase"],
+    correct: 1,
+    category: "Cell Division",
+    rationale: "Min proteins inhibit Z-ring formation at the poles, ensuring it happens at the center."
+  },
+  {
+    q: "145. Which molecule anchors Gram-positive teichoic acids to the membrane?",
+    options: ["Lipid II", "Lipoarabinomannan", "Lipoteichoic acids", "Lysine-ornithine peptides"],
+    correct: 2,
+    category: "Cell Structure",
+    rationale: "Lipoteichoic acids have a lipid tail that anchors the polymer into the cell membrane."
+  },
+  {
+    q: "146. Flagellar switching occurs due to conformational change in:",
+    options: ["FliM", "FliD", "Flic", "FlgH"],
+    correct: 0,
+    category: "Motility",
+    rationale: "FliM is part of the C-ring switch complex that binds CheY-P."
+  },
+  {
+    q: "147. Spores maintain DNA stability mainly via:",
+    options: ["High ATP levels", "SASPs (small acid-soluble proteins)", "Rapid DNA repair", "High moisture content"],
+    correct: 1,
+    category: "Differentiation",
+    rationale: "SASPs bind and saturate spore DNA, protecting it from heat, UV, and chemicals."
+  },
+  {
+    q: "148. Gas vesicles provide:",
+    options: ["ATP", "Motility", "Buoyancy control", "Ion homeostasis"],
+    correct: 2,
+    category: "Physiology",
+    rationale: "They allow aquatic microbes to position themselves in the water column."
+  },
+  {
+    q: "149. Quorum sensing primarily regulates:",
+    options: ["Proton gradient", "Population-density-dependent behaviors", "Ribosome assembly", "DNA repair"],
+    correct: 1,
+    category: "Signal Transduction",
+    rationale: "It coordinates group behaviors like biofilm formation or virulence toxin release."
+  },
+  {
+    q: "150. The Lol pathway transports:",
+    options: ["Lipoproteins to the outer membrane", "Flagella to the pole", "ATP across the membrane", "Peptidoglycan monomers"],
+    correct: 0,
+    category: "Transport & Secretion",
+    rationale: "The Lol system sorts lipoproteins from the inner membrane to the outer membrane."
+  }
+];
+
+// State
+let userAnswers = new Array(quizData.length).fill(null);
+let timeElapsed = 0;
+let timerInterval;
+
+// DOM Elements
+const quizContainer = document.getElementById('quiz-container');
+const timeDisplay = document.getElementById('time-display');
+const progressDisplay = document.getElementById('progress-display');
+
+// Timer
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeElapsed++;
+        const m = Math.floor(timeElapsed / 60).toString().padStart(2, '0');
+        const s = (timeElapsed % 60).toString().padStart(2, '0');
+        timeDisplay.innerText = `${m}:${s}`;
+    }, 1000);
+}
+
+// Render Quiz
+function renderQuiz() {
+    quizData.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `q-${idx}`;
+
+        const qText = document.createElement('div');
+        qText.className = 'question-text';
+        qText.innerText = item.q;
+        card.appendChild(qText);
+
+        const optsDiv = document.createElement('div');
+        optsDiv.className = 'options-grid';
+
+        item.options.forEach((opt, optIdx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => handleAnswer(idx, optIdx, btn);
+            optsDiv.appendChild(btn);
+        });
+        card.appendChild(optsDiv);
+
+        const fb = document.createElement('div');
+        fb.className = 'feedback';
+        fb.id = `fb-${idx}`;
+        card.appendChild(fb);
+
+        quizContainer.appendChild(card);
+    });
+    startTimer();
+}
+
+// Handle Answer
+function handleAnswer(qIdx, optIdx, btn) {
+    if (userAnswers[qIdx] !== null) return;
+
+    userAnswers[qIdx] = optIdx;
+    const item = quizData[qIdx];
+    const isCorrect = (optIdx === item.correct);
+    const btns = btn.parentElement.children;
+
+    // Visuals
+    if (isCorrect) {
+        btn.classList.add('selected-correct');
+    } else {
+        btn.classList.add('selected-incorrect');
+        btns[item.correct].classList.add('revealed');
+    }
+
+    // Disable all
+    Array.from(btns).forEach(b => b.disabled = true);
+
+    // Feedback
+    const fbDiv = document.getElementById(`fb-${qIdx}`);
+    fbDiv.innerHTML = `<strong style="color:${isCorrect ? 'var(--correct)' : 'var(--incorrect)'}">${isCorrect ? 'Correct!' : 'Incorrect.'}</strong><br>${item.rationale}`;
+    fbDiv.classList.add('show');
+
+    // Update Progress
+    const answeredCount = userAnswers.filter(a => a !== null).length;
+    progressDisplay.innerText = `${answeredCount}/${quizData.length}`;
+}
+
+// Finish Exam
+function finishExam() {
+    clearInterval(timerInterval);
+    document.querySelector('.container header').style.display = 'none';
+    document.getElementById('quiz-container').style.display = 'none';
+    document.querySelector('.controls').style.display = 'none';
+    document.getElementById('sticky-timer').style.display = 'none';
+
+    // Calculate
+    let score = 0;
+    let wrongList = [];
+    let categories = {};
+
+    userAnswers.forEach((ans, idx) => {
+        const item = quizData[idx];
+        if (!categories[item.category]) categories[item.category] = { total: 0, correct: 0 };
+        categories[item.category].total++;
+
+        if (ans === item.correct) {
+            score++;
+            categories[item.category].correct++;
+        } else {
+            wrongList.push(idx);
+        }
+    });
+
+    const percent = Math.round((score / quizData.length) * 100);
+    const resultDiv = document.getElementById('results-container');
+    resultDiv.style.display = 'block';
+    window.scrollTo(0,0);
+
+    // Score Display
+    const scoreEl = document.getElementById('final-score');
+    const msgEl = document.getElementById('result-message');
+    scoreEl.innerText = `${percent}%`;
+
+    if (percent >= 90) {
+        msgEl.innerHTML = "Excellent Work! You mastered the content. 🎉";
+        msgEl.className = "msg-box msg-pass";
+    } else {
+        msgEl.innerHTML = "Keep studying! Score is below 90%. Please retake. 📚";
+        msgEl.className = "msg-box msg-fail";
+    }
+
+    // Analytics
+    const tbody = document.getElementById('analytics-body');
+    Object.keys(categories).forEach(cat => {
+        const data = categories[cat];
+        const p = Math.round((data.correct / data.total) * 100);
+        const row = `<tr><td>${cat}</td><td>${data.total}</td><td>${data.correct}</td><td class="${p >= 70 ? 'good' : 'bad'}">${p}%</td></tr>`;
+        tbody.innerHTML += row;
+    });
+
+    // Study Notes
+    if (wrongList.length > 0) {
+        const notesDiv = document.getElementById('study-notes');
+        const notesList = document.getElementById('notes-list');
+        notesDiv.style.display = 'block';
+
+        wrongList.forEach(idx => {
+            const item = quizData[idx];
+            notesList.innerHTML += `
+                <div class="note-item">
+                    <div class="note-q">Q: ${item.q}</div>
+                    <div style="color:var(--correct); font-weight:bold;">Correct: ${item.options[item.correct]}</div>
+                    <div class="note-rat">${item.rationale}</div>
+                </div>
+            `;
+        });
+    }
+}
+
+// Start
+renderQuiz();
+
+</script>
+
+</body>
+</html>

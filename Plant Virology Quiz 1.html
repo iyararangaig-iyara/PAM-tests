@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Virology Quiz 1 - Interactive Exam</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --correct: #27ae60;
+            --incorrect: #c0392b;
+            --bg: #f4f6f7;
+            --card-bg: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: #333;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+        h1 { color: var(--primary); margin: 0; }
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .question-text {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        .options-grid {
+            display: grid;
+            gap: 10px;
+        }
+        .option-btn {
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            padding: 12px;
+            text-align: left;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1em;
+        }
+        .option-btn:hover:not(:disabled) {
+            background-color: #eef2f5;
+            border-color: #bdc3c7;
+        }
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+        .option-btn.selected-correct {
+            background-color: #d4edda;
+            border-color: var(--correct);
+            color: #155724;
+        }
+        .option-btn.selected-incorrect {
+            background-color: #f8d7da;
+            border-color: var(--incorrect);
+            color: #721c24;
+        }
+        .option-btn.revealed {
+            background-color: #d4edda;
+            border-color: var(--correct);
+            color: #155724;
+        }
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+            border-left: 4px solid #ccc;
+            display: none;
+        }
+        .feedback.show { display: block; }
+        .feedback strong { display: block; margin-bottom: 5px; }
+        .controls {
+            text-align: center;
+            margin-top: 40px;
+            margin-bottom: 60px;
+        }
+        #finishBtn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        #finishBtn:hover { background-color: #34495e; }
+        
+        /* Analytics Section */
+        #results {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+        .score-display {
+            text-align: center;
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        th { background-color: #f8f9fa; }
+        .topic-weak { color: var(--incorrect); font-weight: bold; }
+        .topic-strong { color: var(--correct); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Plant Virology Quiz 1</h1>
+    <p>50 Questions | Interactive Mode</p>
+</header>
+
+<div id="quiz-container">
+    </div>
+
+<div class="controls">
+    <button id="finishBtn" onclick="calculateFinalResults()">Finish Exam & View Analytics</button>
+</div>
+
+<div id="results">
+    <div class="score-display" id="finalScore"></div>
+    <h3>Topic Analytics</h3>
+    <p>Review the table below to see which areas need more study.</p>
+    <table id="analyticsTable">
+        <thead>
+            <tr>
+                <th>Topic</th>
+                <th>Questions</th>
+                <th>Score</th>
+                <th>Performance</th>
+            </tr>
+        </thead>
+        <tbody id="analyticsBody"></tbody>
+    </table>
+    <button onclick="location.reload()" style="margin-top:20px; padding:10px 20px; cursor:pointer;">Restart Exam</button>
+</div>
+
+<script>
+// Data extracted from user file. 
+// Note: Answers and Rationales generated by AI as they were not in source file.
+const quizData = [
+    {
+        q: "1. Which of the following is the most common mode of transmission for plant viruses?",
+        options: ["Water droplets", "Wind dispersal", "Insect vectors", "Direct plant-to-plant contact"],
+        correct: 2,
+        category: "Transmission",
+        rationale: "Insect vectors (such as aphids, whiteflies, and thrips) are the most common and economically significant method of plant virus transmission."
+    },
+    {
+        q: "2. Tobacco Mosaic Virus (TMV) belongs to which virus family?",
+        options: ["Geminiviridae", "Potyviridae", "Virgaviridae", "Bromoviridae"],
+        correct: 2,
+        category: "Taxonomy",
+        rationale: "TMV is the type species of the genus Tobamovirus, which belongs to the family Virgaviridae."
+    },
+    {
+        q: "3. What is the primary genome type of most plant viruses?",
+        options: ["Double-stranded DNA", "Double-stranded RNA", "Single-stranded RNA", "Single-stranded DNA"],
+        correct: 2,
+        category: "Genomics",
+        rationale: "The vast majority (over 70%) of known plant viruses have single-stranded RNA (ssRNA) genomes, usually of positive sense."
+    },
+    {
+        q: "4. Which of the following is a common symptom of viral infection in plants?",
+        options: ["Chlorosis", "Necrosis", "Mosaic pattern on leaves", "All of the above"],
+        correct: 3,
+        category: "Symptoms",
+        rationale: "Viruses cause a wide range of symptoms including chlorosis (yellowing), necrosis (death of tissue), and mosaic patterns."
+    },
+    {
+        q: "5. The protein coat that surrounds a viral genome is called the:",
+        options: ["Capsid", "Envelope", "Matrix", "Core"],
+        correct: 0,
+        category: "Structure",
+        rationale: "The capsid is the protein shell that encloses the genetic material of the virus."
+    },
+    {
+        q: "6. Which viral vector is most associated with the transmission of potyviruses?",
+        options: ["Aphids", "Nematodes", "Whiteflies", "Thrips"],
+        correct: 0,
+        category: "Transmission",
+        rationale: "Potyviruses are primarily transmitted by aphids in a non-persistent manner."
+    },
+    {
+        q: "7. Which of the following methods is commonly used to detect plant viruses?",
+        options: ["PCR", "ELISA", "Western Blot", "Both a and b"],
+        correct: 3,
+        category: "Diagnostics",
+        rationale: "Both PCR (detecting genetic material) and ELISA (detecting viral proteins) are standard methods for plant virus detection."
+    },
+    {
+        q: "8. What type of nucleic acid is found in the genomes of the majority of plant viruses?",
+        options: ["RNA", "DNA", "Both RNA and DNA", "None of the above"],
+        correct: 0,
+        category: "Genomics",
+        rationale: "As noted previously, the majority of plant viruses possess RNA genomes."
+    },
+    {
+        q: "9. Which plant virus causes the well-known \"ring spot\" symptom on its hosts?",
+        options: ["Barley Yellow Dwarf Virus", "Tomato Spotted Wilt Virus", "Cucumber Mosaic Virus", "Banana Bunchy Top Virus"],
+        correct: 1,
+        category: "Symptoms",
+        rationale: "Tomato Spotted Wilt Virus (TSWV) is characteristically known for causing ring spots on fruit and foliage."
+    },
+    {
+        q: "10. The first virus to be discovered was:",
+        options: ["Cucumber Mosaic Virus", "Potato Virus X", "Tobacco Mosaic Virus", "Cauliflower Mosaic Virus"],
+        correct: 2,
+        category: "History",
+        rationale: "Tobacco Mosaic Virus (TMV) was the first virus ever discovered, crystallized by Wendell Stanley."
+    },
+    {
+        q: "11. Which structure is key to the movement of plant viruses between cells?",
+        options: ["Plasmodesmata", "Phloem", "Xylem", "Stomata"],
+        correct: 0,
+        category: "Movement",
+        rationale: "Viruses move from cell to cell through plasmodesmata, often modifying them with movement proteins to fit the viral particle."
+    },
+    {
+        q: "12. What is the most important characteristic of a virus that determines its host range?",
+        options: ["Genome size", "Capsid shape", "Receptor-binding proteins", "Type of nucleic acid"],
+        correct: 2,
+        category: "Virology Principles",
+        rationale: "Specific interactions between viral proteins (receptor-binding) and host cell receptors primarily determine if a virus can infect a host."
+    },
+    {
+        q: "13. Which enzyme is responsible for replication in RNA viruses?",
+        options: ["DNA polymerase", "RNA polymerase", "Reverse transcriptase", "RNA-dependent RNA polymerase"],
+        correct: 3,
+        category: "Replication",
+        rationale: "RNA viruses generally replicate using RNA-dependent RNA polymerase (RdRp) to synthesize RNA from an RNA template."
+    },
+    {
+        q: "14. In plant virology, \"helper component\" refers to:",
+        options: ["A protein required for virus replication", "A gene essential for host plant infection", "A protein required for virus transmission by aphids", "A structural component of the virus"],
+        correct: 2,
+        category: "Transmission",
+        rationale: "A helper component is a viral non-structural protein that bridges the virus particle to the insect vector's mouthparts (stylet) for transmission."
+    },
+    {
+        q: "15. Which plant virus is known for causing 'streaking' of leaves in maize plants?",
+        options: ["Maize Dwarf Mosaic Virus", "Maize Chlorotic Mottle Virus", "Maize Streak Virus", "Barley Yellow Dwarf Virus"],
+        correct: 2,
+        category: "Specific Viruses",
+        rationale: "Maize Streak Virus (MSV) causes characteristic continuous yellow streaks along the veins of maize leaves."
+    },
+    {
+        q: "16. Which viral structure allows for systemic infection in a plant?",
+        options: ["Phloem", "Xylem", "Stomata", "Chloroplast"],
+        correct: 0,
+        category: "Movement",
+        rationale: "While cell-to-cell movement uses plasmodesmata, long-distance (systemic) movement generally occurs via the phloem."
+    },
+    {
+        q: "17. Which plant virus is typically transmitted by nematodes?",
+        options: ["Tobacco Mosaic Virus", "Tomato Spotted Wilt Virus", "Grapevine Fanleaf Virus", "Barley Yellow Dwarf Virus"],
+        correct: 2,
+        category: "Transmission",
+        rationale: "Grapevine Fanleaf Virus (GFLV) is transmitted by the nematode Xiphinema index."
+    },
+    {
+        q: "18. What role do satellite RNAs play in plant viral infections?",
+        options: ["Act as independent viruses", "Modify the host range of the helper virus", "Suppress the host's immune response", "Assist in the replication of viral RNA"],
+        correct: 1,
+        category: "Virology Principles",
+        rationale: "Satellite RNAs depend on a helper virus for replication and can modify the symptoms (attenuate or exacerbate) and sometimes affect the host range."
+    },
+    {
+        q: "19. In which way can plant viruses be managed or controlled?",
+        options: ["Use of resistant plant varieties", "Vector control", "Sanitation of equipment and tools", "All of the above"],
+        correct: 3,
+        category: "Control",
+        rationale: "Integrated management includes genetic resistance, controlling vectors (insects), and cultural practices like sanitation."
+    },
+    {
+        q: "20. Which family does the Barley Yellow Dwarf Virus belong to?",
+        options: ["Luteoviridae", "Rhabdoviridae", "Caulimoviridae", "Geminiviridae"],
+        correct: 0,
+        category: "Taxonomy",
+        rationale: "Barley Yellow Dwarf Virus (BYDV) is a member of the Luteoviridae family."
+    },
+    {
+        q: "21. What is the term for the phenomenon where an infected plant exhibits no symptoms but still carries the virus?",
+        options: ["Latent infection", "Persistent infection", "Acute infection", "Systemic infection"],
+        correct: 0,
+        category: "Pathology",
+        rationale: "Latent infection refers to a condition where the virus is present and replicating, but the host shows no visible symptoms."
+    },
+    {
+        q: "22. Which of the following is NOT a common vector for plant viruses?",
+        options: ["Aphids", "Birds", "Thrips", "Whiteflies"],
+        correct: 1,
+        category: "Transmission",
+        rationale: "Birds are not known vectors for plant viruses. Common vectors include aphids, thrips, whiteflies, nematodes, and mites."
+    },
+    {
+        q: "23. Which of the following is NOT typically a symptom of plant viral infection?",
+        options: ["Stunting", "Leaf curling", "Increased root growth", "Wilting"],
+        correct: 2,
+        category: "Symptoms",
+        rationale: "Viral infections typically inhibit growth (stunting); they do not cause increased root growth. Wilting can occur but is less common than mosaics/chlorosis."
+    },
+    {
+        q: "24. Which plant virus is associated with viroids?",
+        options: ["Potato Spindle Tuber Viroid", "Tomato Yellow Leaf Curl Virus", "Barley Yellow Dwarf Virus", "Cucumber Mosaic Virus"],
+        correct: 0,
+        category: "Viroids",
+        rationale: "Potato Spindle Tuber Viroid (PSTVd) is a viroid, not a virus, but is the correct association here. Viroids are naked RNA without protein coats."
+    },
+    {
+        q: "25. Which of the following viral proteins is essential for virus assembly?",
+        options: ["Replicase", "Polymerase", "Movement protein", "Coat protein"],
+        correct: 3,
+        category: "Structure",
+        rationale: "The Coat Protein (Capsid) is the structural unit required to assemble the virus particle."
+    },
+    {
+        q: "26. Which process describes the entry of a virus into a plant cell?",
+        options: ["Endocytosis", "Active transport", "Mechanical injury", "Osmosis"],
+        correct: 2,
+        category: "Virology Principles",
+        rationale: "Unlike animal viruses, plant viruses cannot penetrate the cell wall on their own; they enter through mechanical injury or vector injection."
+    },
+    {
+        q: "27. What is the primary benefit of cross-protection in plant viruses?",
+        options: ["Resistance to insects", "Immunity against a broad range of viruses", "Protection against more severe viral strains", "Increased photosynthesis"],
+        correct: 2,
+        category: "Control",
+        rationale: "Cross-protection involves infecting a plant with a mild strain of a virus to protect it against superinfection by a more severe strain of the same virus."
+    },
+    {
+        q: "28. Which virus is a typical example of a DNA plant virus?",
+        options: ["Tobacco Mosaic Virus", "Cucumber Mosaic Virus", "Maize Streak Virus", "Tomato Spotted Wilt Virus"],
+        correct: 2,
+        category: "Specific Viruses",
+        rationale: "Maize Streak Virus is a ssDNA virus (Geminivirus). The others listed are RNA viruses."
+    },
+    {
+        q: "29. The movement of viruses from cell to cell within a plant is usually facilitated by:",
+        options: ["Xylem", "Phloem", "Plasmodesmata", "Stomata"],
+        correct: 2,
+        category: "Movement",
+        rationale: "Short-distance (cell-to-cell) movement occurs via plasmodesmata."
+    },
+    {
+        q: "30. Which of the following is an insect vector known for transmitting viruses to cucurbits?",
+        options: ["Aphids", "Whiteflies", "Leafhoppers", "Thrips"],
+        correct: 0, // Aphids transmit CMV and others, Whiteflies transmit others. Aphids is the most classic "cucurbit" answer in general quizzes (CMV/WMV).
+        category: "Transmission",
+        rationale: "Aphids are the primary vectors for common cucurbit viruses like Cucumber Mosaic Virus (CMV) and Watermelon Mosaic Virus."
+    },
+    {
+        q: "31. Which of the following viruses has a circular single-stranded DNA genome?",
+        options: ["Tomato Yellow Leaf Curl Virus", "Barley Yellow Dwarf Virus", "Tobacco Mosaic Virus", "Cucumber Mosaic Virus"],
+        correct: 0,
+        category: "Genomics",
+        rationale: "Tomato Yellow Leaf Curl Virus (TYLCV) is a Begomovirus (Geminiviridae), which possesses a circular ssDNA genome."
+    },
+    {
+        q: "32. Which of the following does NOT affect plant virus transmission?",
+        options: ["Aphids", "Seeds", "Wind", "Pollen"],
+        correct: 2,
+        category: "Transmission",
+        rationale: "Wind itself does not transmit viruses (unlike fungal spores). However, wind-blown soil or rubbing (mechanical) can, but 'Wind' alone is the least direct vector compared to biological ones."
+    },
+    {
+        q: "33. What type of virus is Potato Virus X?",
+        options: ["DNA virus", "RNA virus", "Viroid", "Prion"],
+        correct: 1,
+        category: "Specific Viruses",
+        rationale: "Potato Virus X (PVX) is a Potexvirus with a single-stranded RNA genome."
+    },
+    {
+        q: "34. Which of the following is NOT a method used to control the spread of plant viruses?",
+        options: ["Use of genetically modified crops", "Antiviral medication", "Crop rotation", "Use of virus-free seeds"],
+        correct: 1,
+        category: "Control",
+        rationale: "Plants are not treated with 'antiviral medications' (drugs) like animals are. Control relies on prevention, vectors, and resistance."
+    },
+    {
+        q: "35. The genome of most plant viruses is:",
+        options: ["Single-stranded RNA", "Double-stranded RNA", "Single-stranded DNA", "Double-stranded DNA"],
+        correct: 0,
+        category: "Genomics",
+        rationale: "This reinforces Question 3: the majority of plant viruses are ssRNA."
+    },
+    {
+        q: "36. Which of the following symptoms is commonly caused by infection with a plant virus?",
+        options: ["Leaf blotch", "Leaf mosaic", "Leaf rust", "Leaf spot"],
+        correct: 1,
+        category: "Symptoms",
+        rationale: "Mosaic (mottled light and dark green areas) is the quintessential viral symptom. Rusts and spots are more commonly fungal or bacterial."
+    },
+    {
+        q: "37. Plant viruses can often be spread through mechanical transmission. Which of the following activities could lead to this?",
+        options: ["Pruning plants with contaminated tools", "Rainwater dripping between plants", "Wind-blown soil particles", "None of the above"],
+        correct: 0,
+        category: "Transmission",
+        rationale: "Contaminated tools (shears, hands) transfer viral sap from infected plants to healthy ones (mechanical transmission)."
+    },
+    {
+        q: "38. Plant viruses that have bipartite genomes are typically transmitted by:",
+        options: ["Aphids", "Nematodes", "Whiteflies", "Mites"],
+        correct: 2, // Begomoviruses are often bipartite and transmitted by whiteflies. 
+        category: "Transmission",
+        rationale: "Many bipartite viruses, such as Begomoviruses (Geminiviridae), are transmitted by whiteflies."
+    },
+    {
+        q: "39. Which of the following is the most common control method for viruses spread by insect vectors?",
+        options: ["Chemical insecticides", "Heat therapy", "Cross-breeding with resistant plants", "Biological control agents"],
+        correct: 0, // While resistance is best, insecticides are the most "common" active method for the vector itself. 
+        category: "Control",
+        rationale: "Controlling the insect vector population using chemical insecticides is a common, though not always perfect, strategy to reduce virus spread."
+    },
+    {
+        q: "40. What is the most common shape of plant viral particles?",
+        options: ["Spherical", "Rod-shaped", "Icosahedral", "Filamentous"],
+        correct: 3, // Filamentous/Flexuous rods are very common (Potyviruses), but strictly "Rod" (rigid) and "Filamentous" (flexuous) are distinct. Many texts group rods/filaments as dominant over isometric. 
+        category: "Structure",
+        rationale: "Elongated shapes (rod-shaped or filamentous/flexuous) are very common among plant viruses (e.g., TMV, Potyviruses)."
+    },
+    {
+        q: "41. The term \"systemic infection\" in plant virology refers to:",
+        options: ["Infection of all tissues within the plant", "Infection localized to one area", "Infection of only the roots", "None of the above"],
+        correct: 0,
+        category: "Pathology",
+        rationale: "Systemic infection means the virus has moved from the initial entry point to infect other parts of the plant, often via the vascular system."
+    },
+    {
+        q: "42. Which of the following is an example of a geminivirus?",
+        options: ["Maize Streak Virus", "Potato Virus Y", "Barley Yellow Dwarf Virus", "Cucumber Mosaic Virus"],
+        correct: 0,
+        category: "Specific Viruses",
+        rationale: "Maize Streak Virus is a Mastrevirus, which is a genus within the family Geminiviridae."
+    },
+    {
+        q: "43. Which virus is known to be transmitted via seed and pollen?",
+        options: ["Tobacco Mosaic Virus", "Cucumber Mosaic Virus", "Tomato Spotted Wilt Virus", "Banana Bunchy Top Virus"],
+        correct: 1, // TMV is mostly mechanical/seed coat. CMV is classic seed/pollen in some hosts. Viruses like prune dwarf etc are pollen. Among these, CMV is a valid answer for seed.
+        category: "Transmission",
+        rationale: "Cucumber Mosaic Virus (CMV) can be transmitted via seeds in some host species and also through pollen."
+    },
+    {
+        q: "44. Which of the following is a major difference between plant and animal viruses?",
+        options: ["Only plant viruses use RNA genomes", "Plant viruses lack a capsid", "Plant viruses require vectors for entry into host cells", "Only animal viruses are single-stranded"],
+        correct: 2,
+        category: "Virology Principles",
+        rationale: "Plant viruses cannot breach the rigid plant cell wall; they require a vector (insect) or mechanical damage to enter. Animal viruses can often enter via endocytosis/fusion."
+    },
+    {
+        q: "45. Plant viral movement proteins facilitate:",
+        options: ["Replication", "Transmission", "Cell-to-cell movement", "Insect vector attraction"],
+        correct: 2,
+        category: "Movement",
+        rationale: "Movement Proteins (MPs) modify plasmodesmata to allow the viral genome or particle to pass to the next cell."
+    },
+    {
+        q: "46. Which of the following is NOT a symptom caused by plant viruses?",
+        options: ["Mosaic leaves", "Tumors", "Ring spots", "Leaf curling"],
+        correct: 1, // Tumors are usually bacterial (Agrobacterium) or wound tumor virus (rare). In general context, tumors are less common.
+        category: "Symptoms",
+        rationale: "Tumors (galls) are primarily associated with bacterial infections (like *Agrobacterium tumefaciens*). While some viruses (Wound Tumor Virus) cause them, they are rare compared to mosaics, spots, and curling."
+    },
+    {
+        q: "47. Which plant virus has a multipartite genome?",
+        options: ["Maize Chlorotic Mottle Virus", "Tobacco Mosaic Virus", "Cucumber Mosaic Virus", "Tomato Yellow Leaf Curl Virus"],
+        correct: 2,
+        category: "Genomics",
+        rationale: "Cucumber Mosaic Virus (CMV) has a tripartite genome (three separate RNA molecules packaged in separate particles)."
+    },
+    {
+        q: "48. Which family of plant viruses contains viruses with double-stranded RNA genomes?",
+        options: ["Reoviridae", "Caulimoviridae", "Geminiviridae", "Luteoviridae"],
+        correct: 0,
+        category: "Taxonomy",
+        rationale: "Reoviridae (e.g., Phytoreoviruses like Wound Tumor Virus) have segmented dsRNA genomes."
+    },
+    {
+        q: "49. Which term describes the inclusion of viral particles in plant cells during infection?",
+        options: ["Virions", "Cytopathic effects", "Virus-induced inclusions", "Necrotic lesions"],
+        correct: 2,
+        category: "Pathology",
+        rationale: "Virus-induced inclusions (inclusion bodies) are intracellular structures formed by the aggregation of viral particles or proteins."
+    },
+    {
+        q: "50. The protein that encapsulates the genome of a plant virus is known as:",
+        options: ["Capsid", "Ribosome", "Nucleoprotein", "Glycoprotein"],
+        correct: 0,
+        category: "Structure",
+        rationale: "The capsid is the protein shell of a virus."
+    }
+];
+
+const quizContainer = document.getElementById('quiz-container');
+let userAnswers = new Array(quizData.length).fill(null);
+let score = 0;
+
+// Initialize Quiz
+function initQuiz() {
+    quizData.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        
+        const questionTitle = document.createElement('div');
+        questionTitle.className = 'question-text';
+        questionTitle.innerText = item.q;
+        card.appendChild(questionTitle);
+
+        const optionsGrid = document.createElement('div');
+        optionsGrid.className = 'options-grid';
+
+        item.options.forEach((opt, optIndex) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => handleSelection(index, optIndex, btn, feedbackDiv);
+            optionsGrid.appendChild(btn);
+        });
+        card.appendChild(optionsGrid);
+
+        const feedbackDiv = document.createElement('div');
+        feedbackDiv.className = 'feedback';
+        feedbackDiv.id = `feedback-${index}`;
+        card.appendChild(feedbackDiv);
+
+        quizContainer.appendChild(card);
+    });
+}
+
+function handleSelection(qIndex, optIndex, btnElement, feedbackDiv) {
+    // Prevent re-selection
+    if (userAnswers[qIndex] !== null) return;
+
+    userAnswers[qIndex] = optIndex;
+    const correctIndex = quizData[qIndex].correct;
+    const allOptions = btnElement.parentElement.children;
+
+    // Visual feedback on buttons
+    if (optIndex === correctIndex) {
+        btnElement.classList.add('selected-correct');
+        score++;
+    } else {
+        btnElement.classList.add('selected-incorrect');
+        // Highlight correct answer
+        allOptions[correctIndex].classList.add('revealed');
+    }
+
+    // Disable all buttons for this question
+    Array.from(allOptions).forEach(btn => btn.disabled = true);
+
+    // Show Rationale
+    const isCorrect = optIndex === correctIndex;
+    feedbackDiv.innerHTML = `
+        <strong>${isCorrect ? '<span style="color:#27ae60">Correct!</span>' : '<span style="color:#c0392b">Incorrect.</span>'}</strong>
+        <div class="rationale">${quizData[qIndex].rationale}</div>
+    `;
+    feedbackDiv.classList.add('show');
+}
+
+function calculateFinalResults() {
+    // Check if all answered
+    const unanswered = userAnswers.filter(a => a === null).length;
+    if (unanswered > 0) {
+        if(!confirm(`You have ${unanswered} unanswered questions. Do you want to finish anyway?`)) {
+            return;
+        }
+    }
+
+    const percentage = Math.round((score / quizData.length) * 100);
+    const resultDiv = document.getElementById('results');
+    const scoreDisplay = document.getElementById('finalScore');
+    
+    scoreDisplay.innerText = `${percentage}% (${score}/${quizData.length})`;
+    
+    // Analytics
+    const categories = {};
+    quizData.forEach((q, index) => {
+        if (!categories[q.category]) {
+            categories[q.category] = { total: 0, correct: 0 };
+        }
+        categories[q.category].total++;
+        if (userAnswers[index] === q.correct) {
+            categories[q.category].correct++;
+        }
+    });
+
+    const tbody = document.getElementById('analyticsBody');
+    tbody.innerHTML = '';
+    
+    Object.keys(categories).forEach(cat => {
+        const data = categories[cat];
+        const catPercent = Math.round((data.correct / data.total) * 100);
+        const row = document.createElement('tr');
+        
+        let performanceClass = '';
+        if (catPercent < 50) performanceClass = 'topic-weak';
+        if (catPercent > 80) performanceClass = 'topic-strong';
+
+        row.innerHTML = `
+            <td>${cat}</td>
+            <td>${data.total}</td>
+            <td>${data.correct}</td>
+            <td class="${performanceClass}">${catPercent}%</td>
+        `;
+        tbody.appendChild(row);
+    });
+
+    // Hide controls, show results
+    document.querySelector('.controls').style.display = 'none';
+    resultDiv.style.display = 'block';
+    resultDiv.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Start
+initQuiz();
+
+</script>
+
+</body>
+</html>

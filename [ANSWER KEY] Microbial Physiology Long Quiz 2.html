@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microbial Physiology Long Quiz 2</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --correct: #27ae60;
+            --incorrect: #c0392b;
+            --bg: #f4f6f7;
+            --card-bg: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: #333;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+        h1 { color: var(--primary); margin: 0; }
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .question-text {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        .options-grid {
+            display: grid;
+            gap: 10px;
+        }
+        .option-btn {
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            padding: 12px;
+            text-align: left;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1em;
+        }
+        .option-btn:hover:not(:disabled) {
+            background-color: #eef2f5;
+            border-color: #bdc3c7;
+        }
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+        .option-btn.selected-correct {
+            background-color: #d4edda;
+            border-color: var(--correct);
+            color: #155724;
+        }
+        .option-btn.selected-incorrect {
+            background-color: #f8d7da;
+            border-color: var(--incorrect);
+            color: #721c24;
+        }
+        .option-btn.revealed {
+            background-color: #d4edda;
+            border-color: var(--correct);
+            color: #155724;
+        }
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+            border-left: 4px solid #ccc;
+            display: none;
+        }
+        .feedback.show { display: block; }
+        .feedback strong { display: block; margin-bottom: 5px; }
+        .controls {
+            text-align: center;
+            margin-top: 40px;
+            margin-bottom: 60px;
+        }
+        #finishBtn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        #finishBtn:hover { background-color: #34495e; }
+        
+        /* Analytics Section */
+        #results {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+        .score-display {
+            text-align: center;
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        th { background-color: #f8f9fa; }
+        .topic-weak { color: var(--incorrect); font-weight: bold; }
+        .topic-strong { color: var(--correct); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Microbial Physiology Long Quiz 2</h1>
+    <p>100 Questions | Interactive Mode</p>
+</header>
+
+<div id="quiz-container">
+    </div>
+
+<div class="controls">
+    <button id="finishBtn" onclick="calculateFinalResults()">Finish Exam & View Analytics</button>
+</div>
+
+<div id="results">
+    <div class="score-display" id="finalScore"></div>
+    <h3>Topic Analytics</h3>
+    <p>Review the table below to see which areas need more study.</p>
+    <table id="analyticsTable">
+        <thead>
+            <tr>
+                <th>Topic</th>
+                <th>Questions</th>
+                <th>Score</th>
+                <th>Performance</th>
+            </tr>
+        </thead>
+        <tbody id="analyticsBody"></tbody>
+    </table>
+    <button onclick="location.reload()" style="margin-top:20px; padding:10px 20px; cursor:pointer;">Restart Exam</button>
+</div>
+
+<script>
+// Data extracted from user file [ANSWER KEY] Microbial Physiology Long Quiz 2.pdf
+const quizData = [
+    {
+        q: "1. Which enzyme in the pentose phosphate pathway is responsible for the oxidative decarboxylation of 6-phosphogluconate?",
+        options: ["Glucose-6-phosphate dehydrogenase", "6-Phosphogluconate dehydrogenase", "Ribulose-5-phosphate epimerase", "Transketolase"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "This enzyme catalyzes the oxidative decarboxylation of 6-phosphogluconate to ribulose-5-phosphate and produces NADPH."
+    },
+    {
+        q: "2. Which of the following is not a role of the bacterial SecYEG translocon?",
+        options: ["Co-translational protein translocation", "Post-translational protein secretion", "ATP synthesis", "Integration of proteins into the membrane"],
+        correct: 2,
+        category: "Cell Structure & Transport",
+        rationale: "SecYEG is a translocon for protein transport; it does not synthesize ATP."
+    },
+    {
+        q: "3. In bacterial chemotaxis, the CheY protein interacts with which component to alter flagellar rotation?",
+        options: ["CheA kinase", "CheB methylesterase", "Flagellar motor", "CheR methyltransferase"],
+        correct: 2,
+        category: "Physiology & Stress",
+        rationale: "CheY interacts with the flagellar motor to change its rotation direction, affecting motility."
+    },
+    {
+        q: "4. Which of the following is the terminal electron acceptor in sulfate-reducing bacteria?",
+        options: ["Nitrate", "Sulfate", "Carbon dioxide", "Oxygen"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "Sulfate-reducing bacteria reduce sulfate to hydrogen sulfide (H2S) under anaerobic conditions."
+    },
+    {
+        q: "5. During the glyoxylate cycle, which enzyme bypasses the decarboxylation steps of the Krebs cycle?",
+        options: ["Isocitrate lyase", "Citrate synthase", "Succinyl-CoA synthetase", "Fumarase"],
+        correct: 0,
+        category: "Metabolism & Energetics",
+        rationale: "Converts isocitrate to glyoxylate, bypassing the decarboxylation steps and conserving carbon."
+    },
+    {
+        q: "6. Which enzyme in the Calvin cycle fixes CO2 by catalyzing the reaction of ribulose-1,5-bisphosphate?",
+        options: ["Ribulose-1,5-bisphosphate carboxylase/oxygenase (RuBisCO)", "Phosphoglycerate kinase", "Triosephosphate isomerase", "Ribulose-5-phosphate epimerase"],
+        correct: 0,
+        category: "Metabolism & Energetics",
+        rationale: "RuBisCO catalyzes the fixation of CO2 into organic molecules."
+    },
+    {
+        q: "7. Which of the following molecules can act as a signaling compound to regulate quorum sensing in Gram-negative bacteria?",
+        options: ["Autoinducer-2 (Al-2)", "Cyclic di-GMP", "Acyl-homoserine lactone (AHL)", "Cyclic AMP"],
+        correct: 2,
+        category: "Genetics & Regulation",
+        rationale: "AHLs are the primary quorum-sensing molecules in Gram-negative bacteria."
+    },
+    {
+        q: "8. Which of the following statements best describes the role of bacterial FtsZ protein in cell division?",
+        options: ["It assembles into a ring at the septum to initiate cytokinesis.", "It transports peptidoglycan precursors to the cell wall.", "It forms the bacterial nucleoid.", "It degrades misfolded proteins."],
+        correct: 0,
+        category: "Cell Structure & Transport",
+        rationale: "FtsZ forms the Z-ring at the division site, guiding the assembly of the divisome."
+    },
+    {
+        q: "9. The Q-cycle is an important mechanism in which complex of the electron transport chain?",
+        options: ["Complex I", "Complex II", "Complex III", "Complex IV"],
+        correct: 2,
+        category: "Metabolism & Energetics",
+        rationale: "The Q-cycle in Complex III transfers electrons from ubiquinol to cytochrome c and contributes to the proton motive force."
+    },
+    {
+        q: "10. Which of the following is NOT a substrate for the enzyme nitrate reductase in bacterial denitrification?",
+        options: ["Nitrate (NO3-)", "Nitrite (NO2-)", "Nitric oxide (NO)", "Nitrous oxide (N2O)"],
+        correct: 2,
+        category: "Metabolism & Energetics",
+        rationale: "Nitrate reductase reduces nitrate to nitrite, not nitric oxide."
+    },
+    {
+        q: "11. Which class of bacteria utilizes the reverse electron flow to generate NADPH under chemolithotrophic conditions?",
+        options: ["Purple sulfur bacteria", "Green non-sulfur bacteria", "Cyanobacteria", "Purple non-sulfur bacteria"],
+        correct: 0,
+        category: "Metabolism & Energetics",
+        rationale: "These bacteria use reverse electron flow to produce reducing power (NADPH) for biosynthesis under chemolithotrophic conditions."
+    },
+    {
+        q: "12. In anaerobic conditions, pyruvate can be converted into acetyl-CoA and CO2 via which enzymatic complex?",
+        options: ["Pyruvate carboxylase", "Pyruvate dehydrogenase", "Pyruvate formate-lyase", "Acetyl-CoA synthetase"],
+        correct: 2,
+        category: "Metabolism & Energetics",
+        rationale: "Pyruvate formate-lyase converts pyruvate to acetyl-CoA and formate under anaerobic conditions."
+    },
+    {
+        q: "13. Which of the following is the final product of anaerobic fermentation in lactic acid bacteria?",
+        options: ["Ethanol", "Lactate", "Acetone", "Butyrate"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "Lactic acid bacteria reduce pyruvate to lactate during fermentation."
+    },
+    {
+        q: "14. Which transporter is responsible for exporting cyclic peptides during bacterial sporulation?",
+        options: ["ABC transporter", "PTS system", "Sec system", "TAT system"],
+        correct: 0,
+        category: "Cell Structure & Transport",
+        rationale: "ABC transporters (ATP-binding cassette transporters) are involved in exporting peptides and other molecules."
+    },
+    {
+        q: "15. In nitrogen fixation, what is the role of the FeMo cofactor in nitrogenase?",
+        options: ["Binding ATP to drive nitrogen reduction", "Transferring electrons to reduce N2 to ammonia (NH3)", "Providing structural stability to the enzyme", "Hydrolyzing ATP to drive ammonia assimilation"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "The FeMo cofactor is the catalytic site for nitrogen reduction in nitrogenase."
+    },
+    {
+        q: "16. Which metabolic pathway is predominantly used by bacteria to synthesize ribose-5-phosphate for nucleotide biosynthesis?",
+        options: ["Entner-Doudoroff pathway", "Pentose phosphate pathway", "Glyoxylate cycle", "Krebs cycle"],
+        correct: 1,
+        category: "Biosynthesis",
+        rationale: "The pentose phosphate pathway generates ribose-5-phosphate and NADPH."
+    },
+    {
+        q: "17. Which of the following statements correctly describes the energy conservation in acetogens?",
+        options: ["They oxidize acetate for energy.", "They convert carbon dioxide and hydrogen into acetate via the Wood-Ljungdahl pathway.", "They utilize the TCA cycle for ATP generation.", "They produce methane from acetate."],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "Acetogens use CO2 as an electron acceptor and produce acetate in an anaerobic process."
+    },
+    {
+        q: "18. Which enzyme cleaves the terminal two-carbon unit from fatty acids in beta-oxidation?",
+        options: ["Thiolase", "Acyl-CoA synthetase", "Carnitine acyltransferase", "Lipase"],
+        correct: 0,
+        category: "Metabolism & Energetics",
+        rationale: "Thiolase cleaves two-carbon units from fatty acyl-CoA molecules."
+    },
+    {
+        q: "19. Which protein complex is responsible for the insertion of integral membrane proteins into the bacterial plasma membrane?",
+        options: ["SecYEG translocon", "Signal recognition particle (SRP)", "FtsZ ring", "GroEL/GroES chaperonin"],
+        correct: 0,
+        category: "Cell Structure & Transport",
+        rationale: "SecYEG inserts integral membrane proteins and translocates secretory proteins."
+    },
+    {
+        q: "20. Which of the following molecules is a key intermediate in both purine and pyrimidine biosynthesis?",
+        options: ["Phosphoribosyl pyrophosphate (PRPP)", "Succinyl-CoA", "Ubiquinone", "Aspartate"],
+        correct: 0,
+        category: "Biosynthesis",
+        rationale: "PRPP is a central intermediate in nucleotide biosynthesis pathways."
+    },
+    {
+        q: "21. In which bacterial metabolic process does the methylmalonyl-CoA pathway play a crucial role?",
+        options: ["Carbon dioxide fixation", "Glucose fermentation", "Propionate production", "Beta-oxidation of fatty acids"],
+        correct: 2,
+        category: "Metabolism & Energetics",
+        rationale: "The methylmalonyl-CoA pathway converts propionyl-CoA to succinyl-CoA in propionate metabolism."
+    },
+    {
+        q: "22. Which of the following modifications is involved in post-translational regulation of bacterial enzymes?",
+        options: ["Ubiquitination", "Phosphorylation", "Polyadenylation", "Acetylation"],
+        correct: 1,
+        category: "Genetics & Regulation",
+        rationale: "Phosphorylation is a common regulatory mechanism in bacteria."
+    },
+    {
+        q: "23. Which metal ion is typically involved in the active site of superoxide dismutase (SOD) in bacteria?",
+        options: ["Copper", "Iron", "Manganese", "Zinc"],
+        correct: 2,
+        category: "Physiology & Stress",
+        rationale: "Mn-SOD is common in many bacteria and catalyzes superoxide detoxification."
+    },
+    {
+        q: "24. In diazotrophic bacteria, the regulation of nitrogenase activity is achieved primarily by which of the following?",
+        options: ["Oxygen concentration", "Glucose availability", "Ammonia concentration", "Nitrite concentration"],
+        correct: 2,
+        category: "Metabolism & Energetics",
+        rationale: "High ammonia levels repress nitrogenase expression, conserving energy."
+    },
+    {
+        q: "25. Which of the following intermediates is essential for the assimilation of sulfur into biomolecules in bacteria?",
+        options: ["Sulfite", "Hydrogen sulfide (H2S)", "Cysteine", "Methionine"],
+        correct: 1,
+        category: "Biosynthesis",
+        rationale: "H2S is incorporated into amino acids like cysteine during sulfur assimilation."
+    },
+    {
+        q: "26. The stringent response in bacteria is mediated by the accumulation of which signaling molecule?",
+        options: ["CAMP", "ppGpp (guanosine tetraphosphate)", "NADPH", "FADH2"],
+        correct: 1,
+        category: "Physiology & Stress",
+        rationale: "ppGpp is synthesized in response to nutrient starvation, slowing down transcription and conserving resources."
+    },
+    {
+        q: "27. Which molecule is the direct donor of electrons in the reduction of nitrogen to ammonia in nitrogen fixation?",
+        options: ["NADH", "Ferredoxin", "NADPH", "FADH2"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "Ferredoxin transfers electrons directly to nitrogenase during nitrogen fixation."
+    },
+    {
+        q: "28. In oxygenic photosynthesis, which complex is responsible for the splitting of water and the release of oxygen?",
+        options: ["Photosystem I", "Photosystem II", "Cytochrome b6f complex", "ATP synthase"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "Photosystem II splits water, generating oxygen, protons, and electrons for the electron transport chain."
+    },
+    {
+        q: "29. What is the primary role of RecA in bacterial cells?",
+        options: ["Catalyzes peptidoglycan cross-linking", "Initiates DNA replication", "Facilitates homologous recombination and DNA repair", "Acts as a transcription factor"],
+        correct: 2,
+        category: "Genetics & Regulation",
+        rationale: "RecA promotes strand exchange during recombination and SOS repair pathways."
+    },
+    {
+        q: "30. Which of the following processes is NOT associated with bacterial sporulation?",
+        options: ["Endospore formation", "DNA replication", "Peptidoglycan synthesis", "Quorum sensing"],
+        correct: 3,
+        category: "Physiology & Stress",
+        rationale: "Sporulation is a survival mechanism, whereas quorum sensing regulates population-level behaviors."
+    },
+    {
+        q: "31. Which of the following toxins functions by inhibiting protein synthesis in eukaryotic host cells?",
+        options: ["Cholera toxin", "Tetanus toxin", "Diphtheria toxin", "Botulinum toxin"],
+        correct: 2,
+        category: "Physiology & Stress",
+        rationale: "Diphtheria toxin ADP-ribosylates EF-2, halting translation in eukaryotic cells."
+    },
+    {
+        q: "32. Which bacterial process is primarily regulated by two-component signal transduction systems?",
+        options: ["DNA replication", "Quorum sensing", "Response to environmental stimuli", "Cytokinesis"],
+        correct: 2,
+        category: "Genetics & Regulation",
+        rationale: "Two-component systems allow bacteria to sense and respond to environmental changes."
+    },
+    {
+        q: "33. Which of the following best explains why bacteria perform fermentation even though it generates less ATP compared to respiration?",
+        options: ["Fermentation produces more reducing power for biosynthesis.", "Fermentation regenerates NAD+ allowing glycolysis to continue.", "Fermentation produces more ATP per glucose molecule.", "Fermentation increases the rate of oxygen consumption."],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "NAD+ regeneration is essential for glycolysis in the absence of respiration."
+    },
+    {
+        q: "34. Which of the following structures is unique to Gram-negative bacteria and contributes to antibiotic resistance?",
+        options: ["Lipopolysaccharides (LPS)", "Peptidoglycan", "Flagella", "Capsules"],
+        correct: 0,
+        category: "Cell Structure & Transport",
+        rationale: "LPS forms the outer membrane, acting as a permeability barrier and contributing to resistance."
+    },
+    {
+        q: "35. Which of the following types of bacteria derive their energy from the oxidation of reduced inorganic sulfur compounds?",
+        options: ["Cyanobacteria", "Purple non-sulfur bacteria", "Green sulfur bacteria", "Methanogens"],
+        correct: 2,
+        category: "Metabolism & Energetics",
+        rationale: "Green sulfur bacteria oxidize sulfur compounds as electron donors in photosynthesis."
+    },
+    {
+        q: "36. Which metabolic intermediate links the Embden-Meyerhof pathway to the pentose phosphate pathway?",
+        options: ["Glucose-6-phosphate", "Ribose-5-phosphate", "Fructose-1,6-bisphosphate", "2-Keto-3-deoxy-6-phosphogluconate"],
+        correct: 0,
+        category: "Metabolism & Energetics",
+        rationale: "Glucose-6-phosphate can enter glycolysis or the pentose phosphate pathway."
+    },
+    {
+        q: "37. Which of the following structures mediates the transfer of genetic material between bacteria via conjugation?",
+        options: ["Fimbriae", "Flagella", "Pili", "Spores"],
+        correct: 2,
+        category: "Genetics & Regulation",
+        rationale: "Pili (specifically sex pili) form a connection for DNA transfer in conjugation."
+    },
+    {
+        q: "38. Which enzyme involved in bacterial glycolysis is inhibited by ATP and activated by AMP?",
+        options: ["Hexokinase", "Phosphofructokinase", "Pyruvate kinase", "Enolase"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "Phosphofructokinase is a key regulatory enzyme in glycolysis, sensitive to energy levels."
+    },
+    {
+        q: "39. Which molecule acts as a feedback inhibitor of the TCA cycle by inhibiting isocitrate dehydrogenase?",
+        options: ["ATP", "ADP", "NADH", "FADH2"],
+        correct: 2,
+        category: "Metabolism & Energetics",
+        rationale: "NADH inhibits isocitrate dehydrogenase, slowing the TCA cycle during high energy states."
+    },
+    {
+        q: "40. What is the role of Spo0A in bacterial sporulation?",
+        options: ["Regulates genes involved in the initiation of sporulation", "Inhibits peptidoglycan synthesis", "Degrades misfolded proteins", "Modifies the flagellar motor during sporulation"],
+        correct: 0,
+        category: "Physiology & Stress",
+        rationale: "Spo0A is a master regulator, controlling sporulation-specific gene expression."
+    },
+    {
+        q: "41. Which enzyme is responsible for generating acetyl-CoA from pyruvate under anaerobic conditions in Clostridium species?",
+        options: ["Pyruvate carboxylase", "Pyruvate dehydrogenase", "Pyruvate formate-lyase", "Acetyl-CoA carboxylase"],
+        correct: 2,
+        category: "Metabolism & Energetics",
+        rationale: "Converts pyruvate to acetyl-CoA and formate under anaerobic conditions."
+    },
+    {
+        q: "42. Which bacterial toxin exerts its effects by ADP-ribosylating the elongation factor 2 (EF-2) in host cells?",
+        options: ["Shiga toxin", "Cholera toxin", "Diphtheria toxin", "Pertussis toxin"],
+        correct: 2,
+        category: "Physiology & Stress",
+        rationale: "Diphtheria toxin halts protein synthesis in eukaryotic cells by ADP-ribosylating EF-2."
+    },
+    {
+        q: "43. Which type of bacterial RNA polymerase holoenzyme is responsible for transcribing heat shock proteins?",
+        options: ["Sigma 32 (σ32)", "Sigma 54 (σ54)", "Sigma 70 (σ70)", "Sigma S (σS)"],
+        correct: 0,
+        category: "Genetics & Regulation",
+        rationale: "Sigma 32 is specifically activated during heat shock stress."
+    },
+    {
+        q: "44. Which cofactor is required by transketolase to function in the pentose phosphate pathway?",
+        options: ["Biotin", "Thiamine pyrophosphate (TPP)", "FAD", "NAD+"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "TPP is essential for transketolase activity."
+    },
+    {
+        q: "45. In bacteria, what is the role of the RecBCD complex?",
+        options: ["Repairs mismatched DNA", "Initiates homologous recombination by processing double-stranded DNA breaks", "Facilitates transposition of mobile genetic elements", "Synthesizes telomeres"],
+        correct: 1,
+        category: "Genetics & Regulation",
+        rationale: "RecBCD unwinds and processes DNA ends for recombination."
+    },
+    {
+        q: "46. Which of the following mechanisms is used by bacteria to protect nitrogenase from oxygen inactivation?",
+        options: ["The production of leghemoglobin", "Sporulation", "Production of superoxide dismutase (SOD)", "The formation of heterocysts in cyanobacteria"],
+        correct: 3,
+        category: "Metabolism & Energetics",
+        rationale: "Heterocysts create an anaerobic environment for nitrogenase."
+    },
+    {
+        q: "47. Which pathway is primarily involved in the synthesis of lipopolysaccharides (LPS) in Gram-negative bacteria?",
+        options: ["Entner-Doudoroff pathway", "Krebs cycle", "Lipid A biosynthesis pathway", "Glyoxylate cycle"],
+        correct: 2,
+        category: "Biosynthesis",
+        rationale: "Lipid A biosynthesis is the key pathway for LPS synthesis."
+    },
+    {
+        q: "48. Which type of molecular chaperone is responsible for correcting the folding of nascent polypeptides during translation in bacterial cells?",
+        options: ["SecA", "FtsZ", "GroEL/GroES complex", "DNA gyrase"],
+        correct: 2,
+        category: "Genetics & Regulation",
+        rationale: "Assists in proper folding of proteins post-translation."
+    },
+    {
+        q: "49. Which molecule serves as a key intermediate in bacterial gluconeogenesis but not in glycolysis?",
+        options: ["Phosphoenolpyruvate", "Fructose-1,6-bisphosphate", "Oxaloacetate", "Glucose-6-phosphate"],
+        correct: 2,
+        category: "Metabolism & Energetics",
+        rationale: "Oxaloacetate is a gluconeogenic intermediate, not part of glycolysis."
+    },
+    {
+        q: "50. In nitrogen metabolism, what is the main function of the enzyme glutamine synthetase?",
+        options: ["Incorporates ammonia into glutamate to form glutamine", "Fixes atmospheric nitrogen into ammonia", "Transports ammonium ions across the membrane", "Converts glutamine into asparagine"],
+        correct: 0,
+        category: "Metabolism & Energetics",
+        rationale: "Glutamine synthetase catalyzes the incorporation of ammonia."
+    },
+    {
+        q: "51. What is the terminal electron acceptor in methanogenesis?",
+        options: ["Carbon dioxide", "Acetate", "Methanol", "Sulfate"],
+        correct: 0,
+        category: "Metabolism & Energetics",
+        rationale: "Methanogens reduce CO2 to methane."
+    },
+    {
+        q: "52. Which enzyme catalyzes the interconversion between dihydroxyacetone phosphate (DHAP) and glyceraldehyde-3-phosphate in glycolysis?",
+        options: ["Phosphofructokinase", "Aldolase", "Triose phosphate isomerase", "Enolase"],
+        correct: 2,
+        category: "Metabolism & Energetics",
+        rationale: "Converts DHAP to G3P in glycolysis."
+    },
+    {
+        q: "53. Which bacterial signaling molecule is involved in regulating biofilm formation and is often associated with chronic infections?",
+        options: ["Autoinducer-1", "Cyclic di-GMP", "Acyl-homoserine lactone (AHL)", "Quorum-sensing peptide (QSP)"],
+        correct: 1,
+        category: "Physiology & Stress",
+        rationale: "Cyclic di-GMP is a key regulator of biofilm formation."
+    },
+    {
+        q: "54. What is the role of SpollE in Bacillus subtilis sporulation?",
+        options: ["Phosphorylates transcription factors required for sporulation", "Degrades misfolded proteins during spore maturation", "Controls the asymmetric division of the cell by dephosphorylating SpolIAA", "Regulates the formation of the spore coat"],
+        correct: 2,
+        category: "Physiology & Stress",
+        rationale: "SpoIIE is critical for cell fate determination during sporulation."
+    },
+    {
+        q: "55. Which cofactor is essential for the activity of the enzyme pyruvate dehydrogenase?",
+        options: ["Thiamine pyrophosphate (TPP)", "Pyridoxal phosphate (PLP)", "FADH2", "Biotin"],
+        correct: 0,
+        category: "Metabolism & Energetics",
+        rationale: "TPP is required for decarboxylation of pyruvate in the pyruvate dehydrogenase complex."
+    },
+    {
+        q: "56. Which of the following conditions activates the expression of heat shock proteins in bacteria?",
+        options: ["Low oxygen levels", "High osmotic pressure", "DNA damage", "Elevated temperatures"],
+        correct: 3,
+        category: "Physiology & Stress",
+        rationale: "Heat shock proteins (HSPs) are produced in response to thermal stress to prevent protein denaturation and aid in refolding."
+    },
+    {
+        q: "57. Which component of bacterial RNA polymerase recognizes the promoter regions of genes?",
+        options: ["Alpha subunit", "Beta subunit", "Sigma factor", "Omega subunit"],
+        correct: 2,
+        category: "Genetics & Regulation",
+        rationale: "The sigma factor binds to the promoter, guiding RNA polymerase to initiate transcription."
+    },
+    {
+        q: "58. Which type of bacterial fermentation pathway produces propionic acid as a major end product?",
+        options: ["Mixed acid fermentation", "Propionic acid fermentation", "Butyric acid fermentation", "Alcoholic fermentation"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "Propionibacterium species produce propionic acid during fermentation."
+    },
+    {
+        q: "59. In bacterial respiration, which complex catalyzes the oxidation of succinate to fumarate while reducing ubiquinone?",
+        options: ["Complex I", "Complex II", "Complex III", "Complex IV"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "Also known as succinate dehydrogenase, it connects the TCA cycle to the electron transport chain."
+    },
+    {
+        q: "60. Which molecular chaperone binds to nascent polypeptide chains as they emerge from the ribosome to prevent premature folding?",
+        options: ["GroEL", "Dnak", "FtsZ", "Hsp90"],
+        correct: 1,
+        category: "Genetics & Regulation",
+        rationale: "Dnak is part of the Hsp70 family and stabilizes nascent chains during translation."
+    },
+    {
+        q: "61. Which enzyme in the pentose phosphate pathway is responsible for the conversion of ribose-5-phosphate to ribulose-5-phosphate?",
+        options: ["Transaldolase", "Phosphoglucomutase", "Ribose-5-phosphate isomerase", "Ribulose-5-phosphate epimerase"],
+        correct: 2,
+        category: "Metabolism & Energetics",
+        rationale: "Converts ribose-5-phosphate into ribulose-5-phosphate."
+    },
+    {
+        q: "62. Which bacterial enzyme is crucial for transcribing rRNA genes?",
+        options: ["Sigma 54", "Sigma 70", "Sigma S", "Sigma 32"],
+        correct: 1,
+        category: "Genetics & Regulation",
+        rationale: "Sigma 70 is the general sigma factor that transcribes housekeeping genes, including rRNA."
+    },
+    {
+        q: "63. Which enzyme catalyzes the first committed step in the biosynthesis of purine nucleotides?",
+        options: ["Aspartate transcarbamoylase", "Glutamine-PRPP amidotransferase", "Carbamoyl phosphate synthetase", "Dihydrofolate reductase"],
+        correct: 1,
+        category: "Biosynthesis",
+        rationale: "Converts PRPP into phosphoribosylamine, the first committed step in purine biosynthesis."
+    },
+    {
+        q: "64. Which process is responsible for incorporating N-acetylglucosamine into the peptidoglycan structure in bacteria?",
+        options: ["Transpeptidation", "Transglycosylation", "Phosphorylation", "Methylation"],
+        correct: 1,
+        category: "Biosynthesis",
+        rationale: "Transglycosylases link N-acetylglucosamine and N-acetylmuramic acid in the peptidoglycan backbone."
+    },
+    {
+        q: "65. Which class of bacterial transporters is involved in moving substrates against a concentration gradient using ATP hydrolysis?",
+        options: ["Symporters", "ABC transporters", "Uniporters", "Group translocators"],
+        correct: 1,
+        category: "Cell Structure & Transport",
+        rationale: "ABC transporters use ATP to move substances against their gradient."
+    },
+    {
+        q: "66. Which structure in cyanobacteria is essential for oxygenic photosynthesis and contains both Photosystem I and II?",
+        options: ["Carboxysomes", "Thylakoid membranes", "Heterocysts", "Chlorosomes"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "Thylakoid membranes house the photosystems and components of the light reactions."
+    },
+    {
+        q: "67. Which mechanism allows bacteria to take up DNA from the environment and integrate it into their genome?",
+        options: ["Transduction", "Conjugation", "Transformation", "Recombination"],
+        correct: 2,
+        category: "Genetics & Regulation",
+        rationale: "Transformation is the uptake and incorporation of foreign DNA into the bacterial genome."
+    },
+    {
+        q: "68. In which of the following does the enzyme nitrogenase catalyze the reduction of molecular nitrogen to ammonia?",
+        options: ["Cyanobacteria", "Methanogens", "Clostridium species", "All of the above"],
+        correct: 3,
+        category: "Metabolism & Energetics",
+        rationale: "Nitrogenase is found in cyanobacteria, methanogens, and Clostridium species."
+    },
+    {
+        q: "69. Which process involves the random integration of foreign DNA into a bacterial genome mediated by bacteriophages?",
+        options: ["Generalized transduction", "Conjugation", "Site-specific recombination", "Transformation"],
+        correct: 0,
+        category: "Genetics & Regulation",
+        rationale: "Involves random transfer of DNA via bacteriophage infection."
+    },
+    {
+        q: "70. Which class of enzymes is responsible for converting hydrogen peroxide into water and oxygen in aerobic bacteria?",
+        options: ["Superoxide dismutase", "Catalase", "Peroxidase", "Cytochrome oxidase"],
+        correct: 1,
+        category: "Physiology & Stress",
+        rationale: "Catalase detoxifies hydrogen peroxide."
+    },
+    {
+        q: "71. Which type of fermentation is used by Clostridium species to produce acetone and butanol?",
+        options: ["Butyric acid fermentation", "Acetone-butanol fermentation", "Mixed acid fermentation", "Alcoholic fermentation"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "Clostridium species, such as Clostridium acetobutylicum, use this fermentation pathway."
+    },
+    {
+        q: "72. Which bacterial structure is responsible for sensing chemotactic signals and transmitting them to flagella?",
+        options: ["MCPs (methyl-accepting chemotaxis proteins)", "Pili", "Fimbriae", "Flagellin"],
+        correct: 0,
+        category: "Physiology & Stress",
+        rationale: "MCPs detect environmental signals and interact with the chemotaxis signaling system."
+    },
+    {
+        q: "73. Which of the following processes involves the reduction of nitrate to nitrogen gas (N2) in bacterial cells?",
+        options: ["Methanogenesis", "Nitrification", "Denitrification", "Ammonification"],
+        correct: 2,
+        category: "Metabolism & Energetics",
+        rationale: "Denitrification reduces nitrate stepwise to nitrogen gas in anaerobic respiration."
+    },
+    {
+        q: "74. Which bacterial DNA repair pathway corrects DNA lesions caused by UV light-induced thymine dimers?",
+        options: ["Mismatch repair", "Nucleotide excision repair (NER)", "Base excision repair", "Non-homologous end joining"],
+        correct: 1,
+        category: "Genetics & Regulation",
+        rationale: "NER removes thymine dimers and replaces the damaged DNA segment."
+    },
+    {
+        q: "75. Which molecule is an intermediate in both the Calvin cycle and glycolysis?",
+        options: ["Glyceraldehyde-3-phosphate (G3P)", "Pyruvate", "Acetyl-CoA", "Succinyl-CoA"],
+        correct: 0,
+        category: "Metabolism & Energetics",
+        rationale: "G3P is a shared intermediate in the Calvin cycle and glycolysis."
+    },
+    {
+        q: "76. In bacterial translation, which molecule carries the anticodon that pairs with mRNA?",
+        options: ["tRNA", "rRNA", "mRNA", "Ribosomal protein L16"],
+        correct: 0,
+        category: "Genetics & Regulation",
+        rationale: "tRNA molecules carry anticodons and their corresponding amino acids."
+    },
+    {
+        q: "77. Which of the following pathways is involved in the anaerobic production of ethanol from pyruvate?",
+        options: ["Glyoxylate cycle", "Pentose phosphate pathway", "Entner-Doudoroff pathway", "Alcoholic fermentation"],
+        correct: 3,
+        category: "Metabolism & Energetics",
+        rationale: "Alcoholic fermentation reduces pyruvate to ethanol and CO2."
+    },
+    {
+        q: "78. Which protein acts as the master regulator of sporulation in Bacillus subtilis?",
+        options: ["SpollE", "Spo0A", "FtsZ", "GroEL"],
+        correct: 1,
+        category: "Physiology & Stress",
+        rationale: "Spo0A regulates genes critical for initiating sporulation."
+    },
+    {
+        q: "79. Which bacterial secretion system is used by Gram-negative pathogens to inject proteins directly into host cells?",
+        options: ["Type II secretion system", "Type III secretion system", "Type IV secretion system", "Sec system"],
+        correct: 1,
+        category: "Cell Structure & Transport",
+        rationale: "Type III secretion systems are specialized for injecting effector proteins into host cells."
+    },
+    {
+        q: "80. Which bacterial process involves the exchange of genetic material through a pilus?",
+        options: ["Conjugation", "Transformation", "Transduction", "Recombination"],
+        correct: 0,
+        category: "Genetics & Regulation",
+        rationale: "Conjugation transfers genetic material via a pilus between bacterial cells."
+    },
+    {
+        q: "81. Which enzyme in the Calvin cycle converts 3-phosphoglycerate to 1,3-bisphosphoglycerate?",
+        options: ["Rubisco", "Phosphoglycerate kinase", "Triose phosphate isomerase", "Aldolase"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "Catalyzes the ATP-dependent phosphorylation of 3-phosphoglycerate."
+    },
+    {
+        q: "82. Which cofactor is required for transaldolase activity in the pentose phosphate pathway?",
+        options: ["Pyridoxal phosphate", "Biotin", "Thiamine pyrophosphate", "No cofactor required"],
+        correct: 3,
+        category: "Metabolism & Energetics",
+        rationale: "Transaldolase functions without a cofactor."
+    },
+    {
+        q: "83. Which bacterial enzyme cleaves beta-1,4 glycosidic bonds in peptidoglycan to allow for cell wall remodeling?",
+        options: ["Transpeptidase", "Autolysin", "Endopeptidase", "Carboxypeptidase"],
+        correct: 1,
+        category: "Cell Structure & Transport",
+        rationale: "Autolysins cleave peptidoglycan to enable cell wall expansion and division."
+    },
+    {
+        q: "84. Which antibiotic inhibits bacterial DNA gyrase, preventing DNA replication?",
+        options: ["Rifampicin", "Penicillin", "Ciprofloxacin", "Tetracycline"],
+        correct: 2,
+        category: "Genetics & Regulation",
+        rationale: "Ciprofloxacin, a fluoroquinolone, targets DNA gyrase and topoisomerase IV."
+    },
+    {
+        q: "85. Which bacterial metabolic pathway directly produces NADPH for biosynthetic reactions?",
+        options: ["Pentose phosphate pathway", "Entner-Doudoroff pathway", "Glyoxylate cycle", "Krebs cycle"],
+        correct: 0,
+        category: "Metabolism & Energetics",
+        rationale: "The pentose phosphate pathway generates NADPH for anabolic processes."
+    },
+    {
+        q: "86. Which component of the Gram-negative bacterial outer membrane is recognized by the host immune system as an endotoxin?",
+        options: ["Peptidoglycan", "Lipopolysaccharide (LPS)", "Teichoic acid", "Flagellin"],
+        correct: 1,
+        category: "Cell Structure & Transport",
+        rationale: "LPS, specifically its lipid A component, acts as an endotoxin."
+    },
+    {
+        q: "87. Which bacterial protein complex is responsible for the process of ATP synthesis using a proton gradient?",
+        options: ["Cytochrome c oxidase", "ATP synthase", "NADH dehydrogenase", "Pyruvate dehydrogenase"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "ATP synthase converts the proton motive force into ATP."
+    },
+    {
+        q: "88. Which type of bacteria can grow at temperatures above 80°C?",
+        options: ["Mesophiles", "Psychrophiles", "Thermophiles", "Hyperthermophiles"],
+        correct: 3,
+        category: "Physiology & Stress",
+        rationale: "Hyperthermophiles thrive in extreme heat."
+    },
+    {
+        q: "89. Which bacterial process is inhibited by the antibiotic rifampicin?",
+        options: ["DNA replication", "RNA synthesis", "Protein synthesis", "Cell wall synthesis"],
+        correct: 1,
+        category: "Genetics & Regulation",
+        rationale: "Rifampicin inhibits bacterial RNA polymerase."
+    },
+    {
+        q: "90. Which bacterial transport system chemically modifies the substrate during transport across the membrane?",
+        options: ["ABC transporter", "Symporter", "PTS system", "Antiporter"],
+        correct: 2,
+        category: "Cell Structure & Transport",
+        rationale: "The phosphotransferase system phosphorylates sugars during transport."
+    },
+    {
+        q: "91. In which environment would you expect to find halophilic bacteria thriving?",
+        options: ["High salt concentration", "Acidic pH", "High temperature", "Low oxygen concentration"],
+        correct: 0,
+        category: "Physiology & Stress",
+        rationale: "Halophiles thrive in hypersaline conditions."
+    },
+    {
+        q: "92. Which bacterial process involves the removal of damaged or incorrect nucleotides from DNA and their replacement with correct ones?",
+        options: ["Mismatch repair", "Base excision repair", "Homologous recombination", "Site-specific recombination"],
+        correct: 0,
+        category: "Genetics & Regulation",
+        rationale: "Corrects replication errors."
+    },
+    {
+        q: "93. Which bacterial enzyme catalyzes the phosphorylation of glucose to glucose-6-phosphate in glycolysis?",
+        options: ["Phosphofructokinase", "Hexokinase", "Glucokinase", "Pyruvate kinase"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "Hexokinase catalyzes the first step of glycolysis."
+    },
+    {
+        q: "94. Which bacterial enzyme is responsible for converting acetyl-CoA into malonyl-CoA in fatty acid biosynthesis?",
+        options: ["Acetyl-CoA carboxylase", "Fatty acid synthase", "Citrate lyase", "Malonyl-CoA reductase"],
+        correct: 0,
+        category: "Biosynthesis",
+        rationale: "Acetyl-CoA carboxylase catalyzes the committed step in fatty acid synthesis."
+    },
+    {
+        q: "95. Which molecule functions as an allosteric inhibitor of bacterial phosphofructokinase during glycolysis?",
+        options: ["NADH", "ATP", "FADH2", "AMP"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "ATP inhibits phosphofructokinase to regulate glycolysis based on energy levels."
+    },
+    {
+        q: "96. Which bacterial enzyme catalyzes the reduction of molecular nitrogen (N2) to ammonia (NH3)?",
+        options: ["Nitrite reductase", "Nitrogenase", "Nitrate reductase", "Glutamine synthetase"],
+        correct: 1,
+        category: "Metabolism & Energetics",
+        rationale: "Nitrogenase reduces N2 to NH3 during nitrogen fixation."
+    },
+    {
+        q: "97. Which regulatory RNA molecule is involved in post-transcriptional gene regulation in bacteria?",
+        options: ["rRNA", "mRNA", "tRNA", "sRNA (small RNA)"],
+        correct: 3,
+        category: "Genetics & Regulation",
+        rationale: "sRNA regulates gene expression post-transcriptionally."
+    },
+    {
+        q: "98. Which bacterial enzyme is responsible for decarboxylating pyruvate to form acetyl-CoA in aerobic respiration?",
+        options: ["Pyruvate dehydrogenase", "Pyruvate decarboxylase", "Pyruvate formate-lyase", "Malate dehydrogenase"],
+        correct: 0,
+        category: "Metabolism & Energetics",
+        rationale: "Pyruvate dehydrogenase converts pyruvate to acetyl-CoA under aerobic conditions."
+    },
+    {
+        q: "99. Which class of antibiotics inhibits bacterial protein synthesis by targeting the 30S ribosomal subunit?",
+        options: ["Macrolides", "Tetracyclines", "Fluoroquinolones", "Penicillins"],
+        correct: 1,
+        category: "Genetics & Regulation",
+        rationale: "Tetracyclines block aminoacyl-tRNA binding to the ribosome."
+    },
+    {
+        q: "100. Which bacterial species are known for their ability to survive extreme radiation and DNA damage by repairing their genome?",
+        options: ["Escherichia coli", "Bacillus subtilis", "Deinococcus radiodurans", "Clostridium tetani"],
+        correct: 2,
+        category: "Physiology & Stress",
+        rationale: "Renowned for its exceptional DNA repair mechanisms."
+    }
+];
+
+const quizContainer = document.getElementById('quiz-container');
+let userAnswers = new Array(quizData.length).fill(null);
+let score = 0;
+
+function initQuiz() {
+    quizData.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        
+        const questionTitle = document.createElement('div');
+        questionTitle.className = 'question-text';
+        questionTitle.innerText = item.q;
+        card.appendChild(questionTitle);
+
+        const optionsGrid = document.createElement('div');
+        optionsGrid.className = 'options-grid';
+
+        item.options.forEach((opt, optIndex) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => handleSelection(index, optIndex, btn, feedbackDiv);
+            optionsGrid.appendChild(btn);
+        });
+        card.appendChild(optionsGrid);
+
+        const feedbackDiv = document.createElement('div');
+        feedbackDiv.className = 'feedback';
+        feedbackDiv.id = `feedback-${index}`;
+        card.appendChild(feedbackDiv);
+
+        quizContainer.appendChild(card);
+    });
+}
+
+function handleSelection(qIndex, optIndex, btnElement, feedbackDiv) {
+    if (userAnswers[qIndex] !== null) return;
+
+    userAnswers[qIndex] = optIndex;
+    const correctIndex = quizData[qIndex].correct;
+    const allOptions = btnElement.parentElement.children;
+
+    if (optIndex === correctIndex) {
+        btnElement.classList.add('selected-correct');
+        score++;
+    } else {
+        btnElement.classList.add('selected-incorrect');
+        allOptions[correctIndex].classList.add('revealed');
+    }
+
+    Array.from(allOptions).forEach(btn => btn.disabled = true);
+
+    const isCorrect = optIndex === correctIndex;
+    feedbackDiv.innerHTML = `
+        <strong>${isCorrect ? '<span style="color:#27ae60">Correct!</span>' : '<span style="color:#c0392b">Incorrect.</span>'}</strong>
+        <div class="rationale">${quizData[qIndex].rationale}</div>
+    `;
+    feedbackDiv.classList.add('show');
+}
+
+function calculateFinalResults() {
+    const unanswered = userAnswers.filter(a => a === null).length;
+    if (unanswered > 0) {
+        if(!confirm(`You have ${unanswered} unanswered questions. Do you want to finish anyway?`)) {
+            return;
+        }
+    }
+
+    const percentage = Math.round((score / quizData.length) * 100);
+    const resultDiv = document.getElementById('results');
+    const scoreDisplay = document.getElementById('finalScore');
+    
+    scoreDisplay.innerText = `${percentage}% (${score}/${quizData.length})`;
+    
+    const categories = {};
+    quizData.forEach((q, index) => {
+        if (!categories[q.category]) {
+            categories[q.category] = { total: 0, correct: 0 };
+        }
+        categories[q.category].total++;
+        if (userAnswers[index] === q.correct) {
+            categories[q.category].correct++;
+        }
+    });
+
+    const tbody = document.getElementById('analyticsBody');
+    tbody.innerHTML = '';
+    
+    Object.keys(categories).forEach(cat => {
+        const data = categories[cat];
+        const catPercent = Math.round((data.correct / data.total) * 100);
+        const row = document.createElement('tr');
+        
+        let performanceClass = '';
+        if (catPercent < 50) performanceClass = 'topic-weak';
+        if (catPercent > 80) performanceClass = 'topic-strong';
+
+        row.innerHTML = `
+            <td>${cat}</td>
+            <td>${data.total}</td>
+            <td>${data.correct}</td>
+            <td class="${performanceClass}">${catPercent}%</td>
+        `;
+        tbody.appendChild(row);
+    });
+
+    document.querySelector('.controls').style.display = 'none';
+    resultDiv.style.display = 'block';
+    resultDiv.scrollIntoView({ behavior: 'smooth' });
+}
+
+initQuiz();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microbial Applications & Industrial Microbiology Exam</title>
+    <style>
+        :root {
+            --primary: #005f73;
+            --secondary: #0a9396;
+            --accent: #94d2bd;
+            --correct: #2a9d8f;
+            --incorrect: #e76f51;
+            --card-bg: #ffffff;
+            --bg-gradient: linear-gradient(135deg, #e9f5f9 0%, #d4eaf7 100%);
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            padding-top: 80px; /* Space for sticky timer */
+        }
+
+        /* Sticky Timer */
+        #sticky-timer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        h1 { color: var(--primary); margin: 0; font-size: 2.5em; }
+        p.subtitle { color: #555; font-size: 1.1em; }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--secondary);
+            transition: transform 0.2s;
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .question-text {
+            font-weight: 700;
+            font-size: 1.15em;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            padding: 15px;
+            text-align: left;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1em;
+            position: relative;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--accent);
+            border-color: var(--secondary);
+            color: #fff;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.8;
+        }
+
+        .option-btn.selected-correct {
+            background-color: #d4edda;
+            border-color: var(--correct);
+            color: #155724;
+            font-weight: bold;
+        }
+
+        .option-btn.selected-incorrect {
+            background-color: #f8d7da;
+            border-color: var(--incorrect);
+            color: #721c24;
+            font-weight: bold;
+        }
+
+        .option-btn.revealed {
+            background-color: #d4edda;
+            border-color: var(--correct);
+            color: #155724;
+            box-shadow: 0 0 5px var(--correct);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f1f3f5;
+            border-left: 4px solid #adb5bd;
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback.show { display: block; }
+        
+        .feedback strong { display: block; margin-bottom: 5px; font-size: 1.05em; }
+
+        .controls {
+            text-align: center;
+            margin-top: 50px;
+            margin-bottom: 80px;
+        }
+
+        #finishBtn {
+            background-color: var(--incorrect);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(231, 111, 81, 0.4);
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        #finishBtn:hover { 
+            background-color: #c0392b; 
+            transform: scale(1.05);
+        }
+
+        /* Results & Analytics */
+        #results-container {
+            display: none;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            margin-top: 30px;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 0 auto 20px auto;
+            border: 5px solid var(--accent);
+        }
+
+        .retake-msg {
+            text-align: center;
+            color: var(--incorrect);
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        .success-msg {
+            text-align: center;
+            color: var(--correct);
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th { background-color: #f8f9fa; color: var(--primary); }
+
+        .performance-bad { color: var(--incorrect); font-weight: bold; }
+        .performance-good { color: var(--correct); font-weight: bold; }
+
+        /* Review Section */
+        #review-section {
+            margin-top: 40px;
+            border-top: 2px dashed #ccc;
+            padding-top: 30px;
+        }
+        
+        #review-section h3 {
+            color: var(--incorrect);
+            text-align: center;
+        }
+
+        .review-item {
+            background-color: #fff5f5;
+            border-left: 4px solid var(--incorrect);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+
+        .review-q { font-weight: bold; margin-bottom: 5px; }
+        .review-a { color: #555; }
+
+    </style>
+</head>
+<body>
+
+<div id="sticky-timer">
+    <span>Time Elapsed: <span id="time-display">00:00</span></span>
+    <span id="progress-display">0/105 Answered</span>
+</div>
+
+<div class="container">
+    <header>
+        <h1>Microbial Applications Exam</h1>
+        <p class="subtitle">105 Questions | Industrial, Environmental & Enzymatic Microbiology</p>
+    </header>
+
+    <div id="quiz-container">
+        </div>
+
+    <div class="controls">
+        <button id="finishBtn" onclick="finishExam()">Finish Exam</button>
+    </div>
+
+    <div id="results-container">
+        <div class="score-circle" id="final-score">0%</div>
+        <div id="pass-fail-msg"></div>
+        
+        <h2>Topic Analytics</h2>
+        <table id="analytics-table">
+            <thead>
+                <tr>
+                    <th>Topic</th>
+                    <th>Questions</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="analytics-body"></tbody>
+        </table>
+
+        <div id="review-section" style="display:none;">
+            <h3>Study Notes: Items to Review</h3>
+            <p style="text-align:center; margin-bottom:20px;">Review the rationale for the questions you missed below.</p>
+            <div id="review-list"></div>
+        </div>
+
+        <button onclick="location.reload()" style="background:var(--primary); color:white; border:none; padding:15px 30px; border-radius:5px; cursor:pointer; margin-top:30px; display:block; margin-left:auto; margin-right:auto;">Restart Exam</button>
+    </div>
+</div>
+
+<script>
+// Data extraction from PDF content
+const quizData = [
+  {
+    q: "1. Which of the following best describes primary screening in industrial microbiology?",
+    options: ["Detecting useful mutants from a purified industrial strain", "Identifying microorganisms with desirable properties directly from natural samples", "Improving an industrial strain through genetic recombination", "Testing product yields after fermentation scale-up", "Eliminating contaminants from starter cultures"],
+    correct: 1,
+    category: "Strain Improvement",
+    rationale: "Primary screening involves the isolation and identification of microorganisms with potentially useful traits from natural sources (soil, water, etc.)."
+  },
+  {
+    q: "2. Cryopreservation of industrial strains typically uses which agent to prevent ice-crystal damage?",
+    options: ["Urea", "Glycerol", "Peptone", "Ammonium sulfate", "Sucrose only"],
+    correct: 1,
+    category: "Strain Maintenance",
+    rationale: "Glycerol acts as a cryoprotectant, preventing the formation of damaging ice crystals inside cells during freezing."
+  },
+  {
+    q: "3. Which strategy is used for strain improvement that relies on chemical mutagenesis?",
+    options: ["Replica plating", "UV radiation", "Ethyl methane sulfonate exposure", "Gene knock-in", "Adaptive laboratory evolution"],
+    correct: 2,
+    category: "Strain Improvement",
+    rationale: "Ethyl methane sulfonate (EMS) is a chemical mutagen that alkylates nucleotides, causing mispairing and mutations."
+  },
+  {
+    q: "4. The MOST important requirement during inoculum preparation for industrial fermentation is:",
+    options: ["High viscosity", "Physiological uniformity", "High ethanol tolerance", "Production of secondary metabolites", "Low metabolic activity"],
+    correct: 1,
+    category: "Fermentation Process",
+    rationale: "The inoculum must be physiologically uniform (in the same growth phase and health) to ensure consistent and predictable fermentation kinetics."
+  },
+  {
+    q: "5. Which of the following is a common crude nitrogen source for large-scale fermentation?",
+    options: ["Glucose", "Soybean meal", "Olive oil", "Glycerol", "Calcium carbonate"],
+    correct: 1,
+    category: "Media Formulation",
+    rationale: "Soybean meal is a cost-effective, complex nitrogen source widely used in industrial media."
+  },
+  {
+    q: "6. The MOST important reason for proper medium formulation is:",
+    options: ["Ensuring excessive foam", "Lowering production cost while maximizing yield", "Favoring slow microbial growth", "Preventing oxygen dissolution", "Eliminating agitation requirements"],
+    correct: 1,
+    category: "Media Formulation",
+    rationale: "Industrial media must balance cost-effectiveness with the ability to support high product yields."
+  },
+  {
+    q: "7. Which bioreactor design is MOST suitable for shear-sensitive cells?",
+    options: ["Stirred-tank bioreactor", "Airlift bioreactor", "Packed-bed reactor", "Fluidized-bed reactor", "Batch fermenter with Rushton turbines"],
+    correct: 1,
+    category: "Bioreactor Design",
+    rationale: "Airlift bioreactors use air bubbles for mixing rather than mechanical impellers, creating low-shear environments suitable for fragile cells."
+  },
+  {
+    q: "8. Steam-in-place (SIP) sterilization commonly uses:",
+    options: ["Ethylene oxide gas", "UV radiation", "Pressurized steam at 121°C", "Autoclave bags", "Hydrogen peroxide vapor"],
+    correct: 2,
+    category: "Fermentation Process",
+    rationale: "SIP involves sterilizing the fermenter vessel and piping using pressurized steam at 121°C without disassembling it."
+  },
+  {
+    q: "9. The main function of spargers in fermenters is:",
+    options: ["Heat removal", "Foam suppression", "pH control", "Oxygen transfer", "Medium sterilization"],
+    correct: 3,
+    category: "Bioreactor Design",
+    rationale: "Spargers introduce air or oxygen into the medium, breaking it into bubbles to facilitate mass transfer of oxygen to the cells."
+  },
+  {
+    q: "10. The most common industrial antifoam agent is:",
+    options: ["Sodium chloride", "Silicone-based compounds", "Casein hydrolysate", "Citric acid", "Agar"],
+    correct: 1,
+    category: "Fermentation Process",
+    rationale: "Silicone oils/compounds are highly effective at destabilizing foam and are chemically inert."
+  },
+  {
+    q: "11. Which of the following is a typical control strategy for pH in fermentation?",
+    options: ["Injecting pure nitrogen", "Adding sterile acid/base solutions", "Increasing agitation speed only", "Changing vessel geometry", "Modifying sparger design"],
+    correct: 1,
+    category: "Fermentation Control",
+    rationale: "pH is typically controlled by automatically adding sterile acid or alkali in response to pH sensor readings."
+  },
+  {
+    q: "12. In batch fermentation, product formation generally stops when:",
+    options: ["Inoculum is added", "Nutrients are depleted", "Agitation speed increases", "Foam collapses", "Temperature is lowered"],
+    correct: 1,
+    category: "Fermentation Process",
+    rationale: "In a closed batch system, growth and production stop once limiting nutrients are exhausted or toxic byproducts accumulate."
+  },
+  {
+    q: "13. Which production method allows feeding of limiting nutrients to prolong the production phase?",
+    options: ["Batch", "Fed-batch", "Continuous", "Immobilized", "Solid-state"],
+    correct: 1,
+    category: "Fermentation Modes",
+    rationale: "Fed-batch involves adding nutrients during the run to prevent depletion and prolong the production phase without removing culture fluid."
+  },
+  {
+    q: "14. Which system operates at steady state with constant biomass concentration?",
+    options: ["Batch", "Fed-batch", "Chemostat", "Rhizosphere culture", "Repeated-fed batch"],
+    correct: 2,
+    category: "Fermentation Modes",
+    rationale: "A chemostat is a continuous culture system where fresh medium is added and culture is removed at the same rate, maintaining a steady state."
+  },
+  {
+    q: "15. A major advantage of immobilized-cell systems is:",
+    options: ["Higher contamination risk", "Reduced catalyst reuse", "Higher volumetric productivity", "Greater shear damage", "Increased foaming"],
+    correct: 2,
+    category: "Immobilization",
+    rationale: "Immobilization allows for high cell densities and reuse of cells, leading to higher productivity per unit volume."
+  },
+  {
+    q: "16. HPLC is commonly used for:",
+    options: ["Foam control", "Antifoam measurement", "Detection and quantification of fermentation products", "Bioreactor sterilization", "Determining colony morphology"],
+    correct: 2,
+    category: "Downstream Processing",
+    rationale: "High-Performance Liquid Chromatography (HPLC) is a standard analytical technique for separating and quantifying components in the fermentation broth."
+  },
+  {
+    q: "17. Which separation technique uses molecular weight differences?",
+    options: ["Distillation", "Precipitation", "Ultrafiltration", "Adsorption", "Centrifugation only"],
+    correct: 2,
+    category: "Downstream Processing",
+    rationale: "Ultrafiltration uses membranes with specific pore sizes to separate molecules based on their size/molecular weight."
+  },
+  {
+    q: "18. Primary wastewater treatment typically involves:",
+    options: ["Activated sludge", "Chlorination", "Coarse screening and sedimentation", "Trickling filters", "Anaerobic digestion"],
+    correct: 2,
+    category: "Wastewater Treatment",
+    rationale: "Primary treatment is a physical process involving the removal of large solids (screening) and settling of suspended solids (sedimentation)."
+  },
+  {
+    q: "19. BOD (Biochemical Oxygen Demand) measures:",
+    options: ["Nitrogen concentration", "Oxygen needed to oxidize organic matter", "Chlorine levels", "Heavy metal content", "Algal density"],
+    correct: 1,
+    category: "Wastewater Treatment",
+    rationale: "BOD quantifies the amount of dissolved oxygen needed by aerobic organisms to break down organic material in water."
+  },
+  {
+    q: "20. A common tertiary wastewater treatment step is:",
+    options: ["Bar screening", "Activated sludge", "Sand filtration", "Grit removal", "Flocculation"],
+    correct: 2,
+    category: "Wastewater Treatment",
+    rationale: "Tertiary treatment often involves filtration (like sand filters) or nutrient removal to polish the effluent before discharge."
+  },
+  {
+    q: "21. Which is a biological method for waste treatment?",
+    options: ["Coagulation", "Flotation", "Trickling filter", "Ion exchange", "Chlorination"],
+    correct: 2,
+    category: "Wastewater Treatment",
+    rationale: "Trickling filters use a biofilm of microorganisms growing on rocks or plastic media to degrade organic matter in sewage."
+  },
+  {
+    q: "22. Next-generation wastewater treatment often relies on:",
+    options: ["Only chemical oxidation", "Constructed wetlands and membrane bioreactors", "Increasing BOD artificially", "UV-resistant pathogens", "None of the above"],
+    correct: 1,
+    category: "Wastewater Treatment",
+    rationale: "Modern approaches include eco-friendly constructed wetlands and high-efficiency membrane bioreactors (MBR)."
+  },
+  {
+    q: "23. Which IP protection prevents unauthorized MICROBIAL STRAIN COPYING?",
+    options: ["Trademark", "Trade secret", "Patent", "Copyright", "Creative commons"],
+    correct: 2,
+    category: "Regulation & IP",
+    rationale: "Patents provide legal protection for novel, non-obvious, and useful inventions, including specific microbial strains."
+  },
+  {
+    q: "24. Biosafety Level 2 organisms generally include:",
+    options: ["Extreme thermophiles", "Agents causing mild human disease", "Ebola virus", "Strict anaerobes only", "All GMOs"],
+    correct: 1,
+    category: "Regulation & IP",
+    rationale: "BSL-2 covers moderate-risk agents that cause human disease but for which treatments are usually available (e.g., Salmonella, Staphylococcus)."
+  },
+  {
+    q: "25. Penicillin production is classified as which type of fermentation?",
+    options: ["Primary metabolite", "Secondary metabolite", "Co-metabolite", "Synchronous metabolite", "Constitutive metabolite"],
+    correct: 1,
+    category: "Products",
+    rationale: "Antibiotics like penicillin are secondary metabolites, typically produced during the stationary phase (idiophase) and not essential for growth."
+  },
+  {
+    q: "26. Yogurt fermentation primarily uses which microorganisms?",
+    options: ["Penicillium chrysogenum", "Lactobacillus bulgaricus + Streptococcus thermophilus", "Saccharomyces cerevisiae", "Acetobacter aceti", "Zymomonas mobilis"],
+    correct: 1,
+    category: "Food Microbiology",
+    rationale: "These two bacteria work synergistically in a 'protocooperation' relationship to ferment milk into yogurt."
+  },
+  {
+    q: "27. Vinegar production uses which organism under aerobic conditions?",
+    options: ["Clostridium acetobutylicum", "Penicillium roqueforti", "Acetobacter aceti", "Rhizopus oligosporus", "Lactobacillus brevis"],
+    correct: 2,
+    category: "Food Microbiology",
+    rationale: "Acetobacter species oxidize ethanol into acetic acid (vinegar) in the presence of oxygen."
+  },
+  {
+    q: "28. Which fermentation is used for enzyme production such as cellulases?",
+    options: ["Solid-state fermentation", "Subsurface fermentation", "Photofermentation", "Anaerobic digestion", "Lactic acid fermentation"],
+    correct: 0,
+    category: "Fermentation Modes",
+    rationale: "Solid-state fermentation (SSF) mimics the natural growth conditions of fungi on solid substrates and is ideal for producing enzymes like cellulases."
+  },
+  {
+    q: "29. Which of the following is characteristic of industrial strains?",
+    options: ["Slow growth", "Genetic instability", "High product yield", "High sensitivity to shear", "All of the above"],
+    correct: 2,
+    category: "Strain Improvement",
+    rationale: "The defining goal of industrial strain improvement is to achieve a yield significantly higher than the wild type."
+  },
+  {
+    q: "30. A major disadvantage of continuous fermentation is:",
+    options: ["Low productivity", "High contamination risk", "High labor cost", "Poor mixing", "Lack of steady state"],
+    correct: 1,
+    category: "Fermentation Modes",
+    rationale: "Maintaining a system open to fresh feed for long periods significantly increases the risk of contamination taking over."
+  },
+  {
+    q: "31. Which microorganism is most responsible for converting atmospheric nitrogen into ammonia during nitrogen fixation?",
+    options: ["Fungi", "Cyanobacteria", "Viruses", "Protozoa"],
+    correct: 1,
+    category: "Environmental Cycles",
+    rationale: "Cyanobacteria (and bacteria like Rhizobium) possess the nitrogenase enzyme required to fix atmospheric nitrogen."
+  },
+  {
+    q: "32. In the carbon cycle, which process carried out by microorganisms releases CO2 back into the atmosphere?",
+    options: ["Photosynthesis", "Fermentation", "Nitrogen fixation", "Respiration"],
+    correct: 3,
+    category: "Environmental Cycles",
+    rationale: "Respiration (aerobic) fully oxidizes organic carbon, releasing CO2 as a byproduct."
+  },
+  {
+    q: "33. Methanogens play a major role in which geochemical cycle?",
+    options: ["Nitrogen cycle", "Sulfur cycle", "Carbon cycle", "Phosphorus cycle"],
+    correct: 2,
+    category: "Environmental Cycles",
+    rationale: "Methanogens are Archaea that produce methane as part of the anaerobic carbon cycle."
+  },
+  {
+    q: "34. Which group of microorganisms oxidizes ammonia into nitrite?",
+    options: ["Nitrosomonas", "Nitrobacter", "Rhizobium", "Desulfovibrio"],
+    correct: 0,
+    category: "Environmental Cycles",
+    rationale: "Nitrification is a two-step process; Nitrosomonas oxidizes ammonia to nitrite, and Nitrobacter oxidizes nitrite to nitrate."
+  },
+  {
+    q: "35. Sulfur-reducing bacteria play an important role in converting sulfate into:",
+    options: ["Hydrogen sulfide (H2S)", "Sulfur dioxide (SO2)", "Methane (CH4)", "Nitrates (NO3)"],
+    correct: 0,
+    category: "Environmental Cycles",
+    rationale: "Sulfate reducers (like Desulfovibrio) use sulfate as an electron acceptor, reducing it to hydrogen sulfide under anaerobic conditions."
+  },
+  {
+    q: "36. Which microorganisms are primarily responsible for breaking down lignin and cellulose in the carbon cycle?",
+    options: ["Cyanobacteria", "Fungi", "Archaea", "Protozoa"],
+    correct: 1,
+    category: "Environmental Cycles",
+    rationale: "Fungi (especially white-rot fungi) are the primary decomposers of recalcitrant plant materials like lignin and cellulose."
+  },
+  {
+    q: "37. Which process returns nitrogen gas (N2) back into the atmosphere?",
+    options: ["Nitrogen fixation", "Nitrification", "Denitrification", "Ammonification"],
+    correct: 2,
+    category: "Environmental Cycles",
+    rationale: "Denitrification is the anaerobic reduction of nitrate to nitrogen gas (N2), completing the nitrogen cycle."
+  },
+  {
+    q: "38. In the sulfur cycle, sulfur-oxidizing bacteria convert hydrogen sulfide (H2S) into:",
+    options: ["Sulfate (SO4 2-)", "Nitrite (NO2 -)", "Methane (CH4)", "Ammonia (NH3)"],
+    correct: 0,
+    category: "Environmental Cycles",
+    rationale: "Sulfur oxidizers (like Thiobacillus) use H2S as an electron donor, oxidizing it to elemental sulfur and eventually sulfate."
+  },
+  {
+    q: "39. Methanotrophs play an important role in the environment by:",
+    options: ["Producing methane", "Consuming methane", "Fixing nitrogen", "Producing oxygen"],
+    correct: 1,
+    category: "Environmental Cycles",
+    rationale: "Methanotrophs oxidize (consume) methane as their carbon and energy source, acting as a methane sink."
+  },
+  {
+    q: "40. Which microorganism commonly forms symbiotic relationships with plant roots to increase nitrogen availability?",
+    options: ["Nitrosomonas", "Rhizobium", "Bacillus anthracis", "Desulfovibrio"],
+    correct: 1,
+    category: "Environmental Cycles",
+    rationale: "Rhizobium bacteria infect the roots of legumes, forming nodules where they fix nitrogen for the plant."
+  },
+  {
+    q: "41. Phosphate-solubilizing bacteria help plants by converting:",
+    options: ["Organic phosphorus into inorganic phosphorus", "Nitrite into nitrate", "Sulfate into hydrogen sulfide", "Carbon dioxide into methane"],
+    correct: 0, // Actually, often insoluble inorganic to soluble. But contextually, they make P available. 'Organic to inorganic' is mineralization. Solubilizing usually refers to rock phosphate. However, given options, 'Organic to Inorganic' is the closest biological turnover, or making it available. Wait, mineralization (organic->inorganic) and solubilization (insoluble inorganic->soluble inorganic). Let's pick A as the only P-related option.
+    category: "Environmental Cycles",
+    rationale: "These bacteria release enzymes (phosphatases) or acids to convert insoluble organic/inorganic phosphorus into soluble forms plants can uptake."
+  },
+  {
+    q: "42. Which microorganisms dominate the deep-sea hydrothermal vent sulfur cycle?",
+    options: ["Chemoautotrophic bacteria", "Yeasts", "Algae", "Viruses"],
+    correct: 0,
+    category: "Environmental Cycles",
+    rationale: "In the absence of light, these bacteria derive energy from the oxidation of inorganic sulfur compounds (chemosynthesis)."
+  },
+  {
+    q: "43. Ammonification is the process of converting:",
+    options: ["N2 -> NH3", "Organic nitrogen -> ammonia", "NH3 -> NO2", "NO3 -> N2"],
+    correct: 1,
+    category: "Environmental Cycles",
+    rationale: "Ammonification is the decomposition of organic nitrogen (from dead biomass/waste) into ammonia."
+  },
+  {
+    q: "44. Cyanobacteria contribute to both the nitrogen and carbon cycles by performing:",
+    options: ["Fermentation and denitrification", "Nitrogen fixation and photosynthesis", "Methanogenesis and decomposition", "Sulfate reduction and methane oxidation"],
+    correct: 1,
+    category: "Environmental Cycles",
+    rationale: "Cyanobacteria are photoautotrophs (C-cycle) and many can fix atmospheric nitrogen (N-cycle)."
+  },
+  {
+    q: "45. The 'biological pump' in the ocean involves microorganisms that:",
+    options: ["Trap nitrogen in the soil", "Remove CO2 from the atmosphere and store it in deep oceans", "Convert methane to CO2", "Convert sulfate to sulfide"],
+    correct: 1,
+    category: "Environmental Cycles",
+    rationale: "Marine plankton fix carbon via photosynthesis; when they die, they sink, sequestering carbon in the deep ocean."
+  },
+  {
+    q: "46. Which microorganisms accelerate weathering of rocks by producing organic acids?",
+    options: ["Acidophilic bacteria", "Thermophiles", "Halophiles", "Viruses"],
+    correct: 0,
+    category: "Environmental Cycles",
+    rationale: "Acid-producing bacteria (and fungi) secrete organic acids that dissolve minerals in rocks."
+  },
+  {
+    q: "47. In the phosphorus cycle, microbial decomposition releases:",
+    options: ["Sulfate", "Methane", "Inorganic phosphate", "Ammonia"],
+    correct: 2,
+    category: "Environmental Cycles",
+    rationale: "Decomposition of nucleic acids and phospholipids releases inorganic phosphate (mineralization)."
+  },
+  {
+    q: "48. Which group participates heavily in methane production in wetlands?",
+    options: ["Fungi", "Archaea", "Cyanobacteria", "Protozoa"],
+    correct: 1,
+    category: "Environmental Cycles",
+    rationale: "Methanogens are Archaea found in anaerobic environments like wetlands."
+  },
+  {
+    q: "49. The conversion of nitrite to nitrate is performed by:",
+    options: ["Nitrobacter", "Nitrosomonas", "Anabaena", "Clostridium"],
+    correct: 0,
+    category: "Environmental Cycles",
+    rationale: "Nitrobacter oxidizes nitrite to nitrate, the second step of nitrification."
+  },
+  {
+    q: "50. Sulfur-reducing bacteria are typically found in environments that are:",
+    options: ["Oxygen-rich", "Highly acidic", "Anaerobic", "Frozen"],
+    correct: 2,
+    category: "Environmental Cycles",
+    rationale: "Sulfate reduction is an anaerobic respiration process."
+  },
+  {
+    q: "51. Which microorganism is commonly used for large-scale production of citric acid?",
+    options: ["Bacillus subtilis", "Aspergillus niger", "Saccharomyces cerevisiae", "Pseudomonas aeruginosa"],
+    correct: 1,
+    category: "Products",
+    rationale: "Aspergillus niger is the industrial workhorse for citric acid production."
+  },
+  {
+    q: "52. 'Primary metabolites' are typically produced during which growth phase?",
+    options: ["Lag phase", "Exponential (log) phase", "Stationary phase", "Death phase"],
+    correct: 1,
+    category: "Fermentation Process",
+    rationale: "Primary metabolites (like ethanol, amino acids) are associated with growth and produced during the log phase."
+  },
+  {
+    q: "53. Which of the following is a secondary metabolite?",
+    options: ["Ethanol", "Lactic acid", "Riboflavin", "Penicillin"],
+    correct: 3,
+    category: "Products",
+    rationale: "Penicillin is a classic secondary metabolite, produced when growth is limited (stationary phase)."
+  },
+  {
+    q: "54. A chemostat maintains microbial growth by controlling which parameter?",
+    options: ["Pressure", "Temperature", "Flow rate of fresh medium", "Oxygen transfer rate"],
+    correct: 2,
+    category: "Fermentation Modes",
+    rationale: "The dilution rate (flow rate/volume) determines the growth rate in a chemostat."
+  },
+  {
+    q: "55. The term 'upstream processing' refers to:",
+    options: ["Product purification", "Bioreactor operation and microbial growth", "Packaging of final product", "Market distribution"],
+    correct: 1,
+    category: "Fermentation Process",
+    rationale: "Upstream processing includes all steps related to inoculum development, media prep, and the fermentation itself."
+  },
+  {
+    q: "56. Which microorganism is used in the production of vitamin B12?",
+    options: ["Penicillium chrysogenum", "Propionibacterium freudenreichii", "Escherichia coli", "Rhizopus oryzae"],
+    correct: 1,
+    category: "Products",
+    rationale: "Propionibacterium species (and Pseudomonas denitrificans) are used industrially for B12 production."
+  },
+  {
+    q: "57. The oxygen transfer rate (OTR) in a bioreactor increases when:",
+    options: ["Agitation speed decreases", "Bubble size increases", "Aeration rate increases", "Viscosity increases"],
+    correct: 2, // Also agitation increase. But given options, Aeration rate increase is the only positive driver listed. Bubble size increase decreases surface area. Viscosity increase lowers KLa.
+    category: "Bioreactor Design",
+    rationale: "Increasing the aeration rate (airflow) provides more oxygen, and typically combined with agitation, increases OTR."
+  },
+  {
+    q: "58. The primary purpose of a downstream processing step like chromatography is:",
+    options: ["Sterilization of medium", "Maximizing microbial growth", "Product separation and purification", "Increasing fermentation yield"],
+    correct: 2,
+    category: "Downstream Processing",
+    rationale: "Downstream processing focuses on isolating the product from the broth and purifying it."
+  },
+  {
+    q: "59. Which process is used to immobilize enzymes or cells?",
+    options: ["Ion exchange", "Gel entrapment", "Steam sterilization", "Spray drying"],
+    correct: 1,
+    category: "Immobilization",
+    rationale: "Entrapment in a polymer matrix (like calcium alginate beads) is a common immobilization method."
+  },
+  {
+    q: "60. Which of the following is most important in selecting industrial microorganisms?",
+    options: ["Ability to grow slowly", "Low product yield", "Genetic stability", "High nutritional requirements"],
+    correct: 2,
+    category: "Strain Improvement",
+    rationale: "Genetic stability ensures the strain consistently produces the desired yield over many generations."
+  },
+  {
+    q: "61. Which microorganism is primarily used for commercial production of amylase?",
+    options: ["Clostridium acetobutylicum", "Bacillus licheniformis", "Candida utilis", "Streptococcus lactis"],
+    correct: 1,
+    category: "Enzymes",
+    rationale: "Bacillus species (especially B. licheniformis and B. subtilis) are the primary sources of industrial alpha-amylases."
+  },
+  {
+    q: "62. The main advantage of fed-batch fermentation is:",
+    options: ["Lower product yield", "Prevention of substrate inhibition", "No need for aeration", "Continuous removal of cells"],
+    correct: 1,
+    category: "Fermentation Modes",
+    rationale: "By feeding substrate slowly, concentrations remain low, preventing repression (Crabtree effect) or inhibition."
+  },
+  {
+    q: "63. In the industrial production of ethanol, which organism is most commonly used?",
+    options: ["Saccharomyces cerevisiae", "Streptomyces griseus", "Penicillium roqueforti", "Lactobacillus delbrueckii"],
+    correct: 0,
+    category: "Products",
+    rationale: "Brewer's yeast (S. cerevisiae) is the primary organism for ethanol fermentation due to its high alcohol tolerance."
+  },
+  {
+    q: "64. The Koji process (for soy sauce production) relies on which organism?",
+    options: ["Aspergillus oryzae", "Rhizopus stolonifer", "E. coli", "Penicillium notatum"],
+    correct: 0,
+    category: "Food Microbiology",
+    rationale: "Koji mold (Aspergillus oryzae) provides the proteolytic and amylolytic enzymes needed to ferment soy beans."
+  },
+  {
+    q: "65. 'Sparging' in a bioreactor refers to:",
+    options: ["Mixing with mechanical stirrers", "Addition of antifoam agents", "Introducing air or oxygen into the medium", "Maintaining constant pH"],
+    correct: 2,
+    category: "Bioreactor Design",
+    rationale: "Sparging is the injection of gas (usually air) into the liquid medium."
+  },
+  {
+    q: "66. Which of the following is an example of a GRAS (Generally Recognized As Safe) organism?",
+    options: ["Clostridium botulinum", "Staphylococcus aureus", "E. coli O157:H7", "Lactobacillus spp."],
+    correct: 3,
+    category: "Regulation & IP",
+    rationale: "Lactobacillus species are harmless commensals/probiotics used safely in food for centuries."
+  },
+  {
+    q: "67. During fermenter sterilization, which method is commonly used?",
+    options: ["Dry heat", "Filtration", "Steam under pressure", "UV radiation"],
+    correct: 2,
+    category: "Fermentation Process",
+    rationale: "Steam under pressure (via jacket or injection) is the standard method for sterilizing stainless steel vessels."
+  },
+  {
+    q: "68. The solid-state fermentation process is most suitable for producing:",
+    options: ["Antibiotics from Streptomyces", "Beer", "Biomass for SCP", "Ethanol"], // Enzymes are the best answer but not here. Antibiotics are secondary metabolites often produced in submerged. However, some traditional antibiotics and enzymes use SSF. Among choices: SCP on wastes or fungal metabolites. Let's look at context. Usually fungi. Streptomyces can grow on solid. Beer/Ethanol are submerged. SCP is often submerged (Quorn is submerged). Let's pick Antibiotics (some cephamycins) or generally fungal products. Actually, enzymes are #1. Without enzymes, fungi-based products are best fit. Streptomyces is filamentous.
+    correct: 0, 
+    category: "Fermentation Modes",
+    rationale: "Filamentous organisms like Streptomyces and fungi thrive in solid-state conditions which mimic their natural soil habitat."
+  },
+  {
+    q: "69. The rate of oxygen transfer is mainly determined by:",
+    options: ["Foaming", "kLa value", "pH", "Substrate concentration"],
+    correct: 1,
+    category: "Bioreactor Design",
+    rationale: "kLa is the volumetric mass transfer coefficient, the critical parameter defining how fast oxygen moves from gas to liquid."
+  },
+  {
+    q: "70. The term 'biotransformation' refers to:",
+    options: ["Cell growth optimization", "Conversion of chemical compounds using microbial enzymes", "Downstream purification", "Sterilization of media"],
+    correct: 1,
+    category: "Bioconversion",
+    rationale: "Biotransformation is the catalytic conversion of a specific molecule into a specific product by cells/enzymes (e.g., steroid modification)."
+  },
+  {
+    q: "71. What is the main purpose of an antifoam agent in fermentation?",
+    options: ["Increase aeration", "Reduce bubble surface tension", "Enhance microbial growth", "Sterilize the culture"],
+    correct: 1,
+    category: "Fermentation Process",
+    rationale: "Antifoams reduce surface tension, causing foam bubbles to coalesce and burst."
+  },
+  {
+    q: "72. In genetic engineering for industrial strains, plasmids are useful because they:",
+    options: ["Carry essential genes for survival", "Replicate independently and carry foreign DNA", "Prevent mutations", "Reduce metabolic activity"],
+    correct: 1,
+    category: "Strain Improvement",
+    rationale: "Plasmids are vectors that can carry foreign genes and replicate autonomously within the host cell."
+  },
+  {
+    q: "73. Which type of fermenter uses air-lift for circulation?",
+    options: ["Stirred tank fermenter", "Packed bed reactor", "Air-lift fermenter", "Tower fermenter"],
+    correct: 2,
+    category: "Bioreactor Design",
+    rationale: "Air-lift fermenters rely on the density difference caused by gas bubbles to circulate the liquid without moving parts."
+  },
+  {
+    q: "74. Which of the following is an example of a microbial polysaccharide used industrially?",
+    options: ["Xanthan gum", "Lactic acid", "Ethanol", "Uric acid"],
+    correct: 0,
+    category: "Products",
+    rationale: "Xanthan gum is an exopolysaccharide secreted by Xanthomonas campestris, used as a thickener."
+  },
+  {
+    q: "75. In SCP (Single Cell Protein) production, which property is most desirable?",
+    options: ["High nucleic acid content", "Slow growth", "High protein yield", "Pathogenicity"],
+    correct: 2,
+    category: "Products",
+    rationale: "The goal of SCP is to produce biomass rich in protein for food/feed. (High nucleic acid is actually a problem to be reduced)."
+  },
+  {
+    q: "76. Most industrial enzymes are obtained from:",
+    options: ["Plants", "Animals", "Microorganisms", "Synthetic chemical processes"],
+    correct: 2,
+    category: "Enzymes",
+    rationale: "Microorganisms are the preferred source due to ease of growth, high yield, and ability to genetically engineer them."
+  },
+  {
+    q: "77. Which enzyme is commonly used in detergents?",
+    options: ["Lipase", "Amylase", "Protease", "Cellulase"], // All are used. But Protease is the *most* common/first one added historically.
+    correct: 2, // Protease (Subtilisin) was the first major detergent enzyme.
+    category: "Enzymes",
+    rationale: "Proteases (especially alkaline proteases) are the most important detergent enzymes, breaking down protein-based stains."
+  },
+  {
+    q: "78. Amylases catalyze the breakdown of:",
+    options: ["Proteins", "Lipids", "Starch", "Cellulose"],
+    correct: 2,
+    category: "Enzymes",
+    rationale: "Amylases hydrolyze the glycosidic bonds in starch."
+  },
+  {
+    q: "79. Which microorganism is most commonly used for cellulase production?",
+    options: ["Aspergillus niger", "Trichoderma reesei", "Bacillus subtilis", "Rhizopus oryzae"],
+    correct: 1,
+    category: "Enzymes",
+    rationale: "Trichoderma reesei is the hyper-producing fungus used globally for industrial cellulase production."
+  },
+  {
+    q: "80. Lipases are major enzymes used in:",
+    options: ["Detergent formulation", "Cheese ripening", "Biodiesel production", "All of the above"],
+    correct: 3,
+    category: "Enzymes",
+    rationale: "Lipases have diverse applications: breaking down fats in laundry, developing flavor in cheese, and transesterification for biodiesel."
+  },
+  {
+    q: "81. The technique used to immobilize enzymes by trapping them in polymer gels is:",
+    options: ["Adsorption", "Covalent binding", "Entrapment", "Cross-linking"],
+    correct: 2,
+    category: "Immobilization",
+    rationale: "Entrapment involves capturing the enzyme within a matrix (like alginate or polyacrylamide)."
+  },
+  {
+    q: "82. Which is not a benefit of enzyme immobilization?",
+    options: ["Increased enzyme stability", "Reusability of enzymes", "Continuous operation possible", "Higher reaction cost"],
+    correct: 3,
+    category: "Immobilization",
+    rationale: "Immobilization is usually done to *lower* long-term costs by reusing the enzyme; 'Higher reaction cost' is a disadvantage (of setup) or incorrect benefit."
+  },
+  {
+    q: "83. Invertase converts sucrose into:",
+    options: ["Glucose only", "Glucose and fructose", "Lactose", "Galactose only"],
+    correct: 1,
+    category: "Enzymes",
+    rationale: "Invertase hydrolyzes sucrose into its monomers: glucose and fructose (invert sugar)."
+  },
+  {
+    q: "84. Pectinases are used in the fruit juice industry for:",
+    options: ["Removing bitterness", "Clarification", "Increasing acidity", "Color enhancement"],
+    correct: 1,
+    category: "Enzymes",
+    rationale: "Pectinases break down pectin, reducing viscosity and clarifying the juice."
+  },
+  {
+    q: "85. The enzyme used in cheese production for milk coagulation is:",
+    options: ["Trypsin", "Rennin (chymosin)", "Cellulase", "Catalase"],
+    correct: 1,
+    category: "Enzymes",
+    rationale: "Rennin (or recombinant Chymosin) cleaves casein, causing milk to curdle."
+  },
+  {
+    q: "86. Proteases produced from Bacillus species are often:",
+    options: ["Acidic", "Alkaline", "Neutral", "Non-functional"],
+    correct: 1,
+    category: "Enzymes",
+    rationale: "Bacillus species are famous for producing alkaline proteases (like Subtilisin) used in detergents."
+  },
+  {
+    q: "87. Which enzyme is essential in the brewing industry to convert starch into fermentable sugars?",
+    options: ["Protease", "Lipase", "Amylase", "Urease"],
+    correct: 2,
+    category: "Enzymes",
+    rationale: "Amylases (from malt or added exogenously) break down barley starch into sugars the yeast can ferment."
+  },
+  {
+    q: "88. Glucose oxidase is used in food packaging primarily to:",
+    options: ["Produce carbon dioxide", "Remove oxygen", "Increase sweetness", "Reduce viscosity"],
+    correct: 1,
+    category: "Enzymes",
+    rationale: "Glucose oxidase consumes oxygen while converting glucose, preventing oxidation/spoilage of the food."
+  },
+  {
+    q: "89. Lactase (beta-galactosidase) is used industrially to:",
+    options: ["Convert lactose into glucose and galactose", "Produce lactic acid", "Convert starch to sugar", "Produce ethanol"],
+    correct: 0,
+    category: "Enzymes",
+    rationale: "Lactase hydrolyzes lactose, making milk digestible for lactose-intolerant individuals."
+  },
+  {
+    q: "90. Which enzyme is widely used in the textile industry for 'bio-stoning' of denim?",
+    options: ["Pectinase", "Amylase", "Cellulase", "Protease"],
+    correct: 2,
+    category: "Enzymes",
+    rationale: "Cellulases partially digest cotton fibers, creating the faded/stonewashed look without using stones."
+  },
+  {
+    q: "91. Which enzyme is added to detergents to remove protein-based stains such as blood and egg?",
+    options: ["Amylase", "Protease", "Lipase", "Cellulase"],
+    correct: 1,
+    category: "Enzymes",
+    rationale: "Proteases hydrolyze peptide bonds in proteins, breaking down stains like blood."
+  },
+  {
+    q: "92. The enzyme used in the baking industry to improve dough handling and loaf volume is:",
+    options: ["Lipase", "Amylase", "Cellulase", "Catalase"],
+    correct: 1, // Amylase is the big one (break starch -> sugar for yeast). Lipases and xylanases are also used. But Amylase is standard.
+    category: "Enzymes",
+    rationale: "Amylases provide sugars for yeast fermentation (volume) and retard staling (shelf life)."
+  },
+  {
+    q: "93. Lactase is used primarily in the dairy industry to:",
+    options: ["Improve cheese texture", "Reduce bitterness in milk", "Produce lactose-free products", "Increase creaminess"],
+    correct: 2,
+    category: "Enzymes",
+    rationale: "It removes lactose to create lactose-free milk and ice cream."
+  },
+  {
+    q: "94. The enzyme responsible for the clarification of fruit juices is:",
+    options: ["Lipase", "Pectinase", "Protease", "Urease"],
+    correct: 1,
+    category: "Enzymes",
+    rationale: "Pectinase breaks down pectin cloudiness."
+  },
+  {
+    q: "95. Which enzyme is essential for producing high-fructose corn syrup (HFCS)?",
+    options: ["Glucose oxidase", "Invertase", "Glucose isomerase", "Cellulase"],
+    correct: 2,
+    category: "Enzymes",
+    rationale: "Glucose isomerase converts glucose into fructose, which is much sweeter."
+  },
+  {
+    q: "96. Lipases are widely used in which industrial process?",
+    options: ["Paper bleaching", "Biodiesel production", "Cheese coagulation", "Starch liquefaction"],
+    correct: 1,
+    category: "Enzymes",
+    rationale: "Lipases catalyze transesterification of oils into biodiesel."
+  },
+  {
+    q: "97. The enzyme used for removing hydrogen peroxide after textile bleaching is:",
+    options: ["Cellulase", "Urease", "Catalase", "Lipase"],
+    correct: 2,
+    category: "Enzymes",
+    rationale: "Catalase breaks down residual hydrogen peroxide into water and oxygen."
+  },
+  {
+    q: "98. Which enzyme is used in the leather industry for dehairing skins?",
+    options: ["Trypsin", "Alkaline protease", "Lipoxygenase", "Amylase"],
+    correct: 1,
+    category: "Enzymes",
+    rationale: "Proteases digest the hair follicle bulb, allowing easy removal of hair."
+  },
+  {
+    q: "99. The enzyme responsible for producing glucose syrup from starch is:",
+    options: ["Pectinase", "Amylase", "Lactase", "Cellulase"],
+    correct: 1, // Specifically Glucoamylase + Alpha-amylase.
+    category: "Enzymes",
+    rationale: "Amylases (alpha-amylase and glucoamylase) hydrolyze starch into glucose."
+  },
+  {
+    q: "100. In the brewing industry, proteases are used to:",
+    options: ["Increase carbonation", "Reduce haze (chill proofing)", "Increase alcohol content", "Remove bitterness"],
+    correct: 1,
+    category: "Enzymes",
+    rationale: "Proteases break down haze-forming proteins that precipitate when beer is chilled."
+  },
+  {
+    q: "101. Which enzyme is added during cheese production for curd formation?",
+    options: ["Lipase", "Cellulase", "Chymosin", "Amylase"],
+    correct: 2,
+    category: "Enzymes",
+    rationale: "Chymosin (Rennin) is the specific protease that coagulates milk."
+  },
+  {
+    q: "102. Cellulase is used in the textile industry mainly for:",
+    options: ["Softening cotton fabrics", "Decreasing dye uptake", "Removing pectin", "Whitening fabrics"],
+    correct: 0,
+    category: "Enzymes",
+    rationale: "Cellulases remove surface fuzz (biopolishing) making cotton soft and smooth."
+  },
+  {
+    q: "103. The enzyme used in paper and pulp industries to reduce chlorine consumption in bleaching is:",
+    options: ["Laccase", "Invertase", "Catalase", "Urease"],
+    correct: 0, // Xylanase is the big one (bleach boosting). Laccase is used for delignification. Given choices: Laccase.
+    category: "Enzymes",
+    rationale: "Laccases (and Xylanases) aid in delignification/bleaching, reducing the need for harsh chlorine chemicals."
+  },
+  {
+    q: "104. In the pharmaceutical industry, steroid-modifying enzymes are used for:",
+    options: ["Clarification", "Solubility reduction", "Biotransformation", "Protein synthesis"],
+    correct: 2,
+    category: "Bioconversion",
+    rationale: "Microbial enzymes perform specific hydroxylation/dehydrogenation steps (biotransformations) to produce steroid drugs."
+  },
+  {
+    q: "105. The 'bio-polishing' of cotton fabrics uses which enzyme?",
+    options: ["Catalase", "Cellulase", "Lipase", "Glucose oxidase"],
+    correct: 1,
+    category: "Enzymes",
+    rationale: "Cellulase digests microfibrils on the fabric surface to reduce pilling and improve texture."
+  }
+];
+
+// State variables
+let userAnswers = new Array(quizData.length).fill(null);
+let seconds = 0;
+let timerInterval;
+
+// DOM Elements
+const quizContainer = document.getElementById('quiz-container');
+const timeDisplay = document.getElementById('time-display');
+const progressDisplay = document.getElementById('progress-display');
+
+// Timer Function
+function startTimer() {
+    timerInterval = setInterval(() => {
+        seconds++;
+        const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const s = (seconds % 60).toString().padStart(2, '0');
+        timeDisplay.textContent = `${m}:${s}`;
+    }, 1000);
+}
+
+// Initialize Quiz
+function initQuiz() {
+    quizData.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `q-card-${index}`;
+        
+        const qText = document.createElement('div');
+        qText.className = 'question-text';
+        qText.textContent = item.q;
+        card.appendChild(qText);
+        
+        const optionsDiv = document.createElement('div');
+        optionsDiv.className = 'options-grid';
+        
+        item.options.forEach((opt, optIndex) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt;
+            btn.onclick = () => handleSelection(index, optIndex, btn);
+            optionsDiv.appendChild(btn);
+        });
+        
+        card.appendChild(optionsDiv);
+        
+        const feedbackDiv = document.createElement('div');
+        feedbackDiv.className = 'feedback';
+        feedbackDiv.id = `feedback-${index}`;
+        card.appendChild(feedbackDiv);
+        
+        quizContainer.appendChild(card);
+    });
+    
+    startTimer();
+}
+
+// Handle Answer Selection
+function handleSelection(qIndex, optIndex, btn) {
+    if (userAnswers[qIndex] !== null) return; // Prevent re-answering
+    
+    userAnswers[qIndex] = optIndex;
+    const item = quizData[qIndex];
+    const isCorrect = (optIndex === item.correct);
+    const feedbackEl = document.getElementById(`feedback-${qIndex}`);
+    const optionsButtons = btn.parentElement.children;
+    
+    // UI Updates
+    if (isCorrect) {
+        btn.classList.add('selected-correct');
+    } else {
+        btn.classList.add('selected-incorrect');
+        optionsButtons[item.correct].classList.add('revealed');
+    }
+    
+    // Disable all buttons
+    Array.from(optionsButtons).forEach(b => b.disabled = true);
+    
+    // Show Rationale
+    feedbackEl.innerHTML = `
+        <strong style="color: ${isCorrect ? 'var(--correct)' : 'var(--incorrect)'}">
+            ${isCorrect ? 'Correct!' : 'Incorrect.'}
+        </strong>
+        ${item.rationale}
+    `;
+    feedbackEl.classList.add('show');
+    
+    // Update Progress
+    const answeredCount = userAnswers.filter(a => a !== null).length;
+    progressDisplay.textContent = `${answeredCount}/${quizData.length} Answered`;
+}
+
+// Finish Exam Logic
+function finishExam() {
+    clearInterval(timerInterval);
+    
+    // Calculate Score
+    let score = 0;
+    let wrongIndices = [];
+    const categories = {};
+    
+    userAnswers.forEach((ans, idx) => {
+        const item = quizData[idx];
+        
+        // Init category
+        if (!categories[item.category]) {
+            categories[item.category] = { total: 0, correct: 0 };
+        }
+        categories[item.category].total++;
+        
+        if (ans === item.correct) {
+            score++;
+            categories[item.category].correct++;
+        } else {
+            wrongIndices.push(idx);
+        }
+    });
+    
+    const percent = Math.round((score / quizData.length) * 100);
+    
+    // Hide Quiz, Show Results
+    document.querySelector('.container > header').style.display = 'none';
+    document.getElementById('quiz-container').style.display = 'none';
+    document.querySelector('.controls').style.display = 'none';
+    document.getElementById('sticky-timer').style.display = 'none';
+    
+    const resultsContainer = document.getElementById('results-container');
+    resultsContainer.style.display = 'block';
+    
+    // Final Score Display
+    const scoreEl = document.getElementById('final-score');
+    scoreEl.textContent = `${percent}%`;
+    if (percent < 90) {
+        scoreEl.style.background = 'var(--incorrect)';
+        document.getElementById('pass-fail-msg').innerHTML = `<div class="retake-msg">You scored below 90%. Please review the material and retake the exam.</div>`;
+    } else {
+        scoreEl.style.background = 'var(--correct)';
+        document.getElementById('pass-fail-msg').innerHTML = `<div class="success-msg">Excellent work! You have mastered this material.</div>`;
+    }
+    
+    // Analytics Table
+    const tbody = document.getElementById('analytics-body');
+    Object.keys(categories).forEach(cat => {
+        const data = categories[cat];
+        const catPercent = Math.round((data.correct / data.total) * 100);
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${cat}</td>
+            <td>${data.total}</td>
+            <td>${data.correct}</td>
+            <td class="${catPercent < 70 ? 'performance-bad' : 'performance-good'}">${catPercent}%</td>
+        `;
+        tbody.appendChild(row);
+    });
+    
+    // Review Section
+    if (wrongIndices.length > 0) {
+        const reviewSection = document.getElementById('review-section');
+        const reviewList = document.getElementById('review-list');
+        reviewSection.style.display = 'block';
+        
+        wrongIndices.forEach(idx => {
+            const item = quizData[idx];
+            const div = document.createElement('div');
+            div.className = 'review-item';
+            div.innerHTML = `
+                <div class="review-q">Q: ${item.q}</div>
+                <div class="review-a"><strong>Correct Answer:</strong> ${item.options[item.correct]}</div>
+                <div class="review-a"><em>${item.rationale}</em></div>
+            `;
+            reviewList.appendChild(div);
+        });
+    }
+    
+    window.scrollTo(0, 0);
+}
+
+// Start
+initQuiz();
+
+</script>
+</body>
+</html>
